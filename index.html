@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="description" content="An interactive lesson on arrays and their core operations." />
+    <title>Arrays · Algo Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="sidebarToggle" type="button" aria-label="Toggle course contents" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <a class="brand" href="#lesson" aria-label="Algo Lab home">
+          <span class="brand-mark">A</span><span class="brand-name">Algo<span>Lab</span></span>
+        </a>
+        <div class="topbar-divider" aria-hidden="true"></div>
+        <span class="course-label">Data Structures</span>
+        <div class="topbar-spacer"></div>
+        <span class="local-badge"><span class="live-dot"></span> Interactive lesson</span>
+        <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+      </header>
+
+      <div class="workspace">
+        <aside class="course-sidebar" id="courseSidebar" aria-label="Course contents">
+          <div class="sidebar-heading">
+            <div>
+              <p class="eyebrow">YOUR COURSE</p>
+              <h2>Foundations</h2>
+            </div>
+            <span class="sidebar-count">4 lessons</span>
+          </div>
+          <div class="course-progress"><span></span></div>
+          <p class="progress-copy">1 of 4 lessons explored</p>
+
+          <p class="eyebrow section-eyebrow">LESSONS</p>
+          <nav class="lesson-nav" aria-label="Foundations lessons">
+            <a class="lesson-link" href="#lesson" aria-current="page">
+              <span class="lesson-number active-number">01</span><span><strong>Arrays</strong><small>Indexing & operations</small></span><span class="current-dot" aria-label="Current lesson"></span>
+            </a>
+            <div class="lesson-link muted-link">
+              <span class="lesson-number">02</span><span><strong>Memory & Pointers</strong><small>Addresses and references</small></span><span class="lock-mark" aria-hidden="true">›</span>
+            </div>
+            <div class="lesson-link muted-link">
+              <span class="lesson-number">03</span><span><strong>Recursion</strong><small>Functions that call themselves</small></span><span class="lock-mark" aria-hidden="true">›</span>
+            </div>
+            <div class="lesson-link muted-link">
+              <span class="lesson-number">04</span><span><strong>Divide & Conquer</strong><small>Break a problem into parts</small></span><span class="lock-mark" aria-hidden="true">›</span>
+            </div>
+          </nav>
+          <div class="sidebar-note">
+            <span class="note-icon" aria-hidden="true">✦</span>
+            <p><strong>Learn by doing</strong><br />Change the array and see what each operation actually does.</p>
+          </div>
+          <div class="sidebar-footer"><span class="avatar">A</span><span><strong>Learning locally</strong><small>No account needed. Try an operation.</small></span></div>
+        </aside>
+
+        <main class="lesson-main" id="lesson">
+          <div class="lesson-kicker"><span>01</span><span class="crumb-divider">/</span><span>FOUNDATIONS</span><span class="crumb-divider">/</span><span>ARRAYS & STRINGS</span><span class="lesson-tag">LESSON 1 OF 10</span></div>
+          <section class="lesson-heading" aria-labelledby="pageTitle">
+            <div>
+              <h1 id="pageTitle">Arrays<span class="title-period">.</span></h1>
+              <p class="intro-copy">A row of values, stored in order. Learn how indexing, insertion, and search really work.</p>
+            </div>
+            <div class="heading-mark" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span></div>
+          </section>
+
+          <section class="concept-card" aria-label="Array definition">
+            <div class="concept-icon" aria-hidden="true">[ ]</div>
+            <div><p class="eyebrow">THE IDEA</p><p>An <strong>array</strong> stores values at numbered positions called <strong>indices</strong>. The first index is <code>0</code>, and the array’s order is preserved.</p></div>
+            <span class="concept-side-label">CONTIGUOUS · ORDERED</span>
+          </section>
+
+          <section class="visualizer-card panel" id="visualizer" aria-labelledby="visualizerTitle">
+            <div class="panel-heading">
+              <div><p class="eyebrow">INTERACTIVE LAB</p><h2 id="visualizerTitle">Your array</h2></div>
+              <div class="array-meta"><span class="meta-dot"></span><span id="arrayLength">6 items</span><span class="meta-divider"></span><code>index: 0 → <span id="lastIndex">5</span></code><button class="reset-button" id="resetArray" type="button">Reset</button></div>
+            </div>
+            <div class="array-stage" id="arrayStage">
+              <div class="array-axis" aria-hidden="true"><span>INDEX</span><span>VALUE</span></div>
+              <div class="array-cells" id="arrayCells" role="list" aria-label="Array values"></div>
+              <div class="empty-state" id="emptyState" hidden>Your array is empty. Insert a value to begin.</div>
+            </div>
+            <div class="operation-toolbar" role="group" aria-label="Choose an array operation">
+              <button class="operation-button selected" type="button" data-operation="access" aria-pressed="true"><span class="op-glyph">↗</span>Access</button>
+              <button class="operation-button" type="button" data-operation="update" aria-pressed="false"><span class="op-glyph">✎</span>Update</button>
+              <button class="operation-button" type="button" data-operation="insert" aria-pressed="false"><span class="op-glyph">＋</span>Insert</button>
+              <button class="operation-button" type="button" data-operation="delete" aria-pressed="false"><span class="op-glyph">−</span>Delete</button>
+              <button class="operation-button" type="button" data-operation="search" aria-pressed="false"><span class="op-glyph">⌕</span>Search</button>
+              <button class="operation-button" type="button" data-operation="traverse" aria-pressed="false"><span class="op-glyph">⇢</span>Traverse</button>
+            </div>
+            <form class="operation-form" id="operationForm">
+              <div class="operation-description"><strong id="operationName">Access an item</strong><span id="operationHint">Read the value at a known index.</span></div>
+              <label class="field" id="indexField"><span>Index</span><input id="indexInput" type="number" value="2" step="1" inputmode="numeric" aria-label="Array index" /></label>
+              <label class="field" id="valueField" hidden><span id="valueLabel">Value</span><input id="valueInput" type="number" value="24" step="1" inputmode="numeric" aria-label="Value" /></label>
+              <button class="run-button" type="submit"><span>Run operation</span><span aria-hidden="true">↗</span></button>
+            </form>
+            <div class="result-strip" id="resultStrip" aria-live="polite" aria-atomic="true"><span class="result-icon" aria-hidden="true">✓</span><span id="resultText">Index 2 contains <strong>7</strong>.</span><span class="result-complexity" id="resultComplexity">O(1)</span></div>
+          </section>
+
+          <section class="lesson-lower" aria-label="Array details">
+            <article class="info-card panel" id="concepts">
+              <div class="small-card-heading"><span class="heading-icon coral-icon" aria-hidden="true">⌘</span><div><p class="eyebrow">REMEMBER</p><h2>Why indices start at zero</h2></div></div>
+              <p class="body-copy">An index is an offset from the first slot. The first item is zero steps away, so its index is <code>0</code>. To reach item <em>i</em>, a computer can jump straight to its address.</p>
+              <div class="formula-row"><code>address(i) = start + i × item_size</code><span>DIRECT ACCESS</span></div>
+            </article>
+            <article class="info-card panel complexity-card">
+              <div class="small-card-heading"><span class="heading-icon" aria-hidden="true">↗</span><div><p class="eyebrow">COMPLEXITY</p><h2>What each operation costs</h2></div></div>
+              <div class="complexity-list">
+                <div><span class="complexity-name">Read or update by index</span><span class="complexity-pill constant">O(1)</span></div>
+                <div><span class="complexity-name">Search for a value</span><span class="complexity-pill linear">O(n)</span></div>
+                <div><span class="complexity-name">Insert or remove in the middle</span><span class="complexity-pill linear">O(n)</span></div>
+                <div><span class="complexity-name">Visit every item</span><span class="complexity-pill linear">O(n)</span></div>
+              </div>
+            </article>
+          </section>
+        </main>
+
+        <aside class="lesson-rail" aria-label="Operation details">
+          <section class="rail-card operation-detail panel" aria-labelledby="detailTitle">
+            <div class="rail-card-heading"><div><p class="eyebrow">OPERATION</p><h2 id="detailTitle">Access</h2></div><span class="complexity-pill constant" id="railComplexity">O(1)</span></div>
+            <p class="rail-copy" id="detailCopy">Because the index is known, the array can jump directly to that slot. No other values need to be checked.</p>
+            <div class="code-card"><div class="code-heading"><span class="code-dot"></span><span>pseudocode</span><span class="code-language">ARRAY</span></div><pre><code id="pseudocode">value = array[index]</code></pre></div>
+            <div class="operation-metric"><span>WORK THIS RUN</span><strong id="workMetric">1 slot read</strong></div>
+          </section>
+
+          <section class="rail-card history-card panel" aria-labelledby="historyTitle">
+            <div class="rail-card-heading history-heading"><div><p class="eyebrow">LIVE LOG</p><h2 id="historyTitle">Steps taken</h2></div><button class="text-button" id="clearHistory" type="button" title="Clear operation history">Clear</button></div>
+            <ol class="history-list" id="historyList" aria-live="polite"><li class="history-empty">Run an operation to add it here.</li></ol>
+          </section>
+
+          <section class="tip-card">
+            <span class="tip-icon" aria-hidden="true">✦</span>
+            <div><p class="eyebrow">QUICK TIP</p><p>Arrays are great when you need fast access by index. Inserting in the middle means shifting later items.</p></div>
+          </section>
+        </aside>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>
