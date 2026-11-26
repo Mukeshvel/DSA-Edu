@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "topic": "strings",
+  "slug": "length-of-last-word",
+  "title": "Length of Last Word",
+  "url": "https://leetcode.com/problems/length-of-last-word/",
+  "difficulty": "Easy",
+  "approach": "Start at the right edge of the string. Skip trailing spaces, then count characters until the next space or the beginning. For '   fly me   to   the moon  ', the count is 4. Each character is inspected at most once, giving O(n) time and O(1) extra space.",
+  "language": "JavaScript",
+  "solutionCode": "var lengthOfLastWord = function(s) {\n  let i = s.length - 1;\n  while (i >= 0 && s[i] === ' ') i--;\n  let length = 0;\n  while (i >= 0 && s[i] !== ' ') {\n    length++;\n    i--;\n  }\n  return length;\n};",
+  "walkthrough": [
+    {
+      "title": "Start at the right edge",
+      "explanation": "For 'Hello World  ', set i to the last index. That index holds a space, so it cannot be part of the last word.",
+      "code": "let i = s.length - 1;"
+    },
+    {
+      "title": "Skip trailing spaces",
+      "explanation": "Move i left past both trailing spaces. It now points at 'd', the last character of 'World'.",
+      "code": "while (i >= 0 && s[i] === ' ') i--;"
+    },
+    {
+      "title": "Count the last word",
+      "explanation": "Read d, l, r, o, and W from right to left. Increase length for each character and stop when i reaches the space before 'World'.",
+      "code": "let length = 0;\nwhile (i >= 0 && s[i] !== ' ') {\n  length++;\n  i--;\n}"
+    },
+    {
+      "title": "Return the count",
+      "explanation": "Return 5 for 'Hello World  '. A one-word input stops at the beginning instead of a space. The scan uses only i and length as extra storage.",
+      "code": "return length; // 5"
+    }
+  ]
+}

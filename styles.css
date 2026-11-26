@@ -243,3 +243,22 @@ h1 { margin: 0; font-size: clamp(31px, 3vw, 38px); letter-spacing: -.065em; line
 .dialog-actions .run-button { width: auto; }
 .run-button:disabled { opacity: .55; cursor: default; transform: none; }
 @media (max-width: 520px) { .practice-heading { flex-direction: column; }.contribute-button { align-self: flex-start; }.form-row { grid-template-columns: 1fr; }.problem-form { padding: 14px; }.walkthrough-heading { align-items: flex-start; flex-direction: column; } }
+
+.string-heading-mark span { font-size: 12px; }
+.string-input-row { display: grid; grid-template-columns: auto minmax(140px, 1fr); align-items: center; gap: 5px 12px; padding: 13px 16px; }
+.string-input-row label { color: var(--ink-2); font-size: 11px; font-weight: 650; }
+.string-input-row input { width: 100%; min-width: 0; padding: 8px 10px; color: var(--ink); background: var(--inset); border: 1px solid var(--line-strong); border-radius: 7px; font: 12px "DM Mono", Consolas, monospace; }
+.string-input-row input:focus { border-color: var(--coral); outline: 2px solid #e8694e27; }
+.string-input-row small { grid-column: 2; color: var(--muted); font-size: 9px; }
+.string-stage { border-top: 1px solid var(--line); }
+.string-stage .cell-value { font-size: 14px; }
+.string-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.string-operation-form { grid-template-columns: minmax(140px, 1fr) 95px minmax(120px, max-content); }
+.string-operation-form:has(#stringIndexField[hidden]):has(#stringTargetField[hidden]) { grid-template-columns: minmax(140px, 1fr) max-content; }
+.string-operation-form .field[hidden] { display: none; }
+.string-output { margin: 0 0 10px; color: var(--coral-pale); font: 11px "DM Mono", Consolas, monospace; }
+.result-strip #stringResult { flex: 1; }
+.result-strip.error #stringResult { color: #ffc1ad; }
+.contribution-status a { color: var(--coral-pale); text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 760px) { .string-operation-form,.string-operation-form:has(#stringIndexField[hidden]):has(#stringTargetField[hidden]) { grid-template-columns: minmax(110px, 1fr) 85px; }.string-operation-form .operation-description { grid-column: 1 / -1; }.string-operation-form .run-button { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .string-input-row { grid-template-columns: 1fr; padding: 11px; }.string-input-row small { grid-column: 1; }.string-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

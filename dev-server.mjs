@@ -10,9 +10,13 @@ if (existsSync(envFile) && typeof process.loadEnvFile === "function") process.lo
 const files = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
+  ["/strings.html", ["strings.html", "text/html; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
-  ["/array-trace.mjs", ["array-trace.mjs", "text/javascript; charset=utf-8"]]
+  ["/array-trace.mjs", ["array-trace.mjs", "text/javascript; charset=utf-8"]],
+  ["/strings.js", ["strings.js", "text/javascript; charset=utf-8"]],
+  ["/string-trace.mjs", ["string-trace.mjs", "text/javascript; charset=utf-8"]],
+  ["/practice-library.mjs", ["practice-library.mjs", "text/javascript; charset=utf-8"]]
 ]);
 
 const server = createServer((req, res) => {

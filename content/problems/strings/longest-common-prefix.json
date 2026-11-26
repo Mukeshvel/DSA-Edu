@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "topic": "strings",
+  "slug": "longest-common-prefix",
+  "title": "Longest Common Prefix",
+  "url": "https://leetcode.com/problems/longest-common-prefix/",
+  "difficulty": "Easy",
+  "approach": "Use the first word as a guide. At each position, compare that character with the character at the same position in every other word. Stop at the first mismatch or when a word ends. For ['flower', 'flow', 'flight'], positions 0 and 1 match, so return 'fl'. If there are n words and the first has m characters, the worst case is O(n × m) time and O(1) extra space apart from the returned prefix.",
+  "language": "JavaScript",
+  "solutionCode": "var longestCommonPrefix = function(strs) {\n  for (let i = 0; i < strs[0].length; i++) {\n    const character = strs[0][i];\n    for (let j = 1; j < strs.length; j++) {\n      if (i >= strs[j].length || strs[j][i] !== character) {\n        return strs[0].slice(0, i);\n      }\n    }\n  }\n  return strs[0];\n};",
+  "walkthrough": [
+    {
+      "title": "Choose a guide word",
+      "explanation": "Take 'flower', the first word in ['flower', 'flow', 'flight']. Its positions are candidate prefix positions; a common prefix cannot be longer than it.",
+      "code": "for (let i = 0; i < strs[0].length; i++) {\n  const character = strs[0][i];"
+    },
+    {
+      "title": "Check one column across every word",
+      "explanation": "At position 0, all three words contain 'f'. At position 1, all three contain 'l'. Both positions belong to the common prefix.",
+      "code": "for (let j = 1; j < strs.length; j++) {\n  if (i >= strs[j].length || strs[j][i] !== character) {"
+    },
+    {
+      "title": "Stop at the first mismatch",
+      "explanation": "At position 2, 'flower' and 'flow' have 'o' but 'flight' has 'i'. Return the part before index 2: 'fl'. A shorter word would also stop the scan.",
+      "code": "return strs[0].slice(0, i); // 'fl'"
+    },
+    {
+      "title": "Handle a full match",
+      "explanation": "If every position in the guide word matches, return that entire word. An empty guide word returns an empty string immediately. No extra table is needed.",
+      "code": "return strs[0];"
+    }
+  ]
+}

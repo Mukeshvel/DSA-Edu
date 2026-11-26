@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="description" content="Learn string indexing, scanning, reversing, and palindrome checks one code step at a time." />
+    <title>Strings · Algo Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./strings.js" type="module"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="sidebarToggle" type="button" aria-label="Toggle course contents" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <a class="brand" href="./index.html" aria-label="Algo Lab Arrays lesson"><span class="brand-mark">A</span><span class="brand-name">Algo<span>Lab</span></span></a>
+        <div class="topbar-divider" aria-hidden="true"></div><span class="course-label">Data Structures</span><div class="topbar-spacer"></div>
+        <span class="local-badge"><span class="live-dot"></span> Interactive lesson</span>
+        <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+      </header>
+      <div class="workspace">
+        <aside class="course-sidebar" id="courseSidebar" aria-label="Course contents">
+          <div class="sidebar-heading"><div><p class="eyebrow">YOUR COURSE</p><h2>Foundations</h2></div><span class="sidebar-count">Strings path</span></div>
+          <p class="progress-copy">Read positions, scan, build, compare, then practice.</p>
+          <p class="eyebrow section-eyebrow">TOPICS</p>
+          <nav class="lesson-nav" aria-label="Topics and sections">
+            <a class="lesson-link" href="./index.html"><span class="lesson-number">01</span><span><strong>Arrays</strong><small>Indexing and operations</small></span></a>
+            <a class="lesson-link" href="#lesson" aria-current="page"><span class="lesson-number active-number">02</span><span><strong>Strings</strong><small>Characters and scans</small></span><span class="current-dot" aria-label="Current lesson"></span></a>
+            <a class="lesson-link" href="#stringLab"><span class="lesson-number">A</span><span><strong>Trace operations</strong><small>Follow each code step</small></span></a>
+            <a class="lesson-link" href="#stringCost"><span class="lesson-number">B</span><span><strong>Time and space</strong><small>Understand the cost</small></span></a>
+            <a class="lesson-link" href="#stringPractice"><span class="lesson-number">C</span><span><strong>Practice</strong><small>Guided solutions</small></span></a>
+          </nav>
+          <div class="sidebar-note"><span class="note-icon" aria-hidden="true">✦</span><p><strong>Change the input</strong><br />Run a string operation and follow the trace at your own pace.</p></div>
+        </aside>
+        <main class="lesson-main" id="lesson">
+          <div class="lesson-kicker"><span>02</span><span class="crumb-divider">/</span><span>FOUNDATIONS</span><span class="crumb-divider">/</span><span>STRINGS</span><span class="lesson-tag">TOPIC 2</span></div>
+          <section class="lesson-heading" aria-labelledby="pageTitle"><div><h1 id="pageTitle">Strings<span class="title-period">.</span></h1><p class="intro-copy">A sequence of characters you can read in order. See how searching, reversing, and comparing use those positions.</p></div><div class="heading-mark string-heading-mark" aria-hidden="true"><span>s</span><span>t</span><span>r</span><span>.</span></div></section>
+          <section class="concept-card" aria-label="String definition"><div class="concept-icon" aria-hidden="true">" "</div><div><p class="eyebrow">THE IDEA</p><p>A <strong>string</strong> is an ordered sequence of characters. Position <code>0</code> holds the first character. In JavaScript, strings are <strong>immutable</strong>: building a reverse produces a new string.</p></div><span class="concept-side-label">ORDERED · IMMUTABLE</span></section>
+
+          <section class="visualizer-card panel" id="stringLab" aria-labelledby="labTitle">
+            <div class="panel-heading"><div><p class="eyebrow">INTERACTIVE LAB</p><h2 id="labTitle">Your string</h2></div><div class="array-meta"><span class="meta-dot"></span><span id="stringLength">5 positions</span></div></div>
+            <div class="string-input-row"><label for="stringInput">Try your own text</label><input id="stringInput" value="level" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="stringInputHint" /><small id="stringInputHint">1–24 English letters or spaces. Comparisons are case sensitive.</small></div>
+            <div class="array-stage string-stage"><div class="array-axis" aria-hidden="true"><span>INDEX</span><span>CHAR</span></div><div class="array-cells" id="stringCells" role="list" aria-label="String characters"></div></div>
+            <div class="operation-toolbar string-toolbar" role="group" aria-label="Choose a string operation">
+              <button class="operation-button selected" type="button" data-operation="access" aria-pressed="true"><span class="op-glyph">↗</span>Read</button>
+              <button class="operation-button" type="button" data-operation="find" aria-pressed="false"><span class="op-glyph">⌕</span>Find first</button>
+              <button class="operation-button" type="button" data-operation="reverse" aria-pressed="false"><span class="op-glyph">⇄</span>Reverse</button>
+              <button class="operation-button" type="button" data-operation="palindrome" aria-pressed="false"><span class="op-glyph">↔</span>Palindrome</button>
+            </div>
+            <form class="operation-form string-operation-form" id="stringForm"><div class="operation-description"><strong id="stringOperationName">Read a character</strong><span id="stringOperationHint">Go straight to a known position.</span></div><label class="field" id="stringIndexField"><span>Index</span><input id="stringIndex" type="number" value="2" step="1" inputmode="numeric" /></label><label class="field" id="stringTargetField" hidden><span>Find</span><input id="stringTarget" value="e" maxlength="1" autocomplete="off" /></label><button class="run-button" type="submit"><span>Run operation</span><span aria-hidden="true">↗</span></button></form>
+            <div class="result-strip" id="stringResultStrip" role="status" aria-live="polite"><span class="result-icon" aria-hidden="true">·</span><span id="stringResult">Choose text and run an operation.</span><span class="result-complexity" id="stringResultComplexity">O(1)</span></div>
+          </section>
+
+          <section class="trace-card panel" id="stringTracePanel" aria-labelledby="stringTraceTitle" hidden><div class="trace-heading"><div><p class="eyebrow">EXECUTION TRACE</p><h2 id="stringTraceTitle">Follow the code</h2></div><span id="stringTracePosition">Step 1 of 1</span></div><p class="trace-explanation" id="stringTraceExplanation" aria-live="polite"></p><code class="trace-code" id="stringTraceCode"></code><div class="trace-values" id="stringTraceValues" role="list" aria-label="Characters at this step"></div><p class="string-output" id="stringTraceOutput" hidden></p><div class="trace-controls"><button id="stringTracePrevious" type="button">← Previous step</button><button id="stringTraceNext" type="button">Next step →</button></div></section>
+
+          <section class="lesson-lower" id="stringCost" aria-label="String details"><article class="info-card panel"><div class="small-card-heading"><span class="heading-icon coral-icon" aria-hidden="true">⌘</span><div><p class="eyebrow">REMEMBER</p><h2>Positions start at zero</h2></div></div><p class="body-copy">For <code>"level"</code>, position <code>0</code> is <code>"l"</code> and position <code>4</code> is <code>"l"</code>. The lab uses English letters and spaces so one visible character corresponds to one JavaScript index.</p></article><article class="info-card panel complexity-card"><div class="small-card-heading"><span class="heading-icon" aria-hidden="true">↗</span><div><p class="eyebrow">COMPLEXITY</p><h2>What each operation costs</h2></div></div><div class="complexity-list"><div><span class="complexity-name">Read at a known index</span><span class="complexity-pill constant">O(1)</span></div><div><span class="complexity-name">Find a character</span><span class="complexity-pill linear">O(n)</span></div><div><span class="complexity-name">Build a reverse</span><span class="complexity-pill linear">O(n)</span></div><div><span class="complexity-name">Check a palindrome</span><span class="complexity-pill linear">O(n)</span></div></div><p class="complexity-note">Reading, finding, and palindrome comparison use O(1) extra space. Reversing stores a new O(n) result. A scan may stop early, but its worst case still examines the whole string.</p></article></section>
+
+          <section class="practice-section panel" id="stringPractice" aria-labelledby="practiceTitle"><div class="practice-heading"><div><p class="eyebrow">PRACTICE LIBRARY</p><h2 id="practiceTitle">Problems that use strings</h2><p class="practice-intro">Read the approach, then open each complete solution and guided walkthrough.</p></div></div><p class="contribution-status" id="stringsContributionStatus" role="status" aria-live="polite">Loading published problems…</p><div class="problem-list" id="stringProblemList" aria-live="polite"></div></section>
+        </main>
+        <aside class="lesson-rail" aria-label="Operation details"><section class="rail-card operation-detail panel" aria-labelledby="detailTitle"><div class="rail-card-heading"><div><p class="eyebrow">OPERATION</p><h2 id="detailTitle">Read</h2></div><span class="complexity-pill constant" id="stringRailComplexity">O(1)</span></div><p class="rail-copy" id="detailCopy">A known position lets you read one character directly.</p><div class="code-card"><div class="code-heading"><span class="code-dot"></span><span>pseudocode</span><span class="code-language">STRING</span></div><pre><code id="stringPseudocode">character = text[index]</code></pre></div><div class="operation-metric"><span>WORK THIS RUN</span><strong id="stringWorkMetric">0 reads</strong></div><div class="operation-metric"><span>EXTRA SPACE</span><strong id="stringSpaceMetric">O(1)</strong></div></section><section class="tip-card"><span class="tip-icon" aria-hidden="true">✦</span><div><p class="eyebrow">QUICK TIP</p><p>In this lab, case and spaces both count. A palindrome compares characters from both ends until the positions meet or a pair differs.</p></div></section></aside>
+      </div>
+    </div>
+  </body>
+</html>

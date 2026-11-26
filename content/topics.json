@@ -1,6 +1,6 @@
 [
   { "slug": "arrays", "title": "Arrays", "problemContributions": true, "priority": 1 },
-  { "slug": "strings", "title": "Strings", "problemContributions": false, "priority": 2 },
+  { "slug": "strings", "title": "Strings", "problemContributions": true, "priority": 2 },
   { "slug": "hash-maps", "title": "Hash Maps", "problemContributions": false, "priority": 3 },
   { "slug": "two-pointers", "title": "Two Pointers", "problemContributions": false, "priority": 4 },
   { "slug": "stacks-queues", "title": "Stacks & Queues", "problemContributions": false, "priority": 5 },

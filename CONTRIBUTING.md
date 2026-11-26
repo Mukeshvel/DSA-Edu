@@ -9,7 +9,9 @@ The public learning interface and lesson code are read-only for community contri
 - A complete solution in one supported language
 - At least three walkthrough steps, each with an explanation and optional code snapshot
 
-The site endpoint validates the fields and opens a pull request. It cannot write to application, lesson, backend, workflow, or configuration paths. Maintainers review and merge accepted entries.
+Use an existing entry such as `content/problems/strings/length-of-last-word.json` as the schema example. Keep exactly the same top-level keys (`schemaVersion`, `topic`, `slug`, `title`, `url`, `difficulty`, `approach`, `language`, `solutionCode`, `walkthrough`), with `schemaVersion: 1`. Each walkthrough item has `title`, `explanation`, and `code` string fields; use an empty `code` string when no snapshot is needed. The filename and `slug` must match the canonical LeetCode URL slug, and each PR adds exactly one file.
+
+The Arrays site form or a direct GitHub pull request can submit the JSON entry. The Strings practice library links to this guide when contributions are configured. The server endpoint validates the fields and opens a pull request; it cannot write to application, lesson, backend, workflow, or configuration paths. Maintainers review and merge accepted entries.
 
 ## Scope enforced for pull requests
 
