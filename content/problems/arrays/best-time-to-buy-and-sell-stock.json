@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "topic": "arrays",
+  "slug": "best-time-to-buy-and-sell-stock",
+  "title": "Best Time to Buy and Sell Stock",
+  "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+  "difficulty": "Easy",
+  "approach": "Scan prices once, remembering the cheapest earlier day. For each current day, compare its selling profit with the best profit so far, then update the cheapest price. This ensures the buy day is before the sell day. For [7, 1, 5, 3, 6, 4], the answer is 5. Time is O(n) and extra space is O(1).",
+  "language": "JavaScript",
+  "solutionCode": "var maxProfit = function(prices) {\n  let cheapest = Infinity;\n  let best = 0;\n  for (const price of prices) {\n    best = Math.max(best, price - cheapest);\n    cheapest = Math.min(cheapest, price);\n  }\n  return best;\n};",
+  "walkthrough": [
+    {
+      "title": "Remember the best earlier buy",
+      "explanation": "Set cheapest to Infinity so the first price can replace it. Set best to 0 because skipping a losing trade is allowed.",
+      "code": "let cheapest = Infinity;\nlet best = 0;"
+    },
+    {
+      "title": "See the first two days",
+      "explanation": "With prices [7, 1, 5, 3, 6, 4], day 0 makes cheapest = 7. Day 1 lowers cheapest to 1. Neither day gives positive profit yet.",
+      "code": "best = Math.max(best, price - cheapest);\ncheapest = Math.min(cheapest, price);"
+    },
+    {
+      "title": "Try selling after the low day",
+      "explanation": "At price 5, selling after the earlier price 1 earns 4. Price 3 earns only 2. Price 6 earns 5, so best becomes 5.",
+      "code": "best = Math.max(best, price - cheapest); // 6 - 1 = 5"
+    },
+    {
+      "title": "Return the maximum profit",
+      "explanation": "The final price 4 offers profit 3, which cannot beat 5. Return 5. A descending array leaves best at 0; only two numbers are stored regardless of input length.",
+      "code": "return best; // 5"
+    }
+  ]
+}

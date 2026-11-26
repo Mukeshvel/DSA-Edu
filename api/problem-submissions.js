@@ -27,7 +27,10 @@ async function readTopics() {
 }
 
 async function readRequest(req) {
-  if (req.body && typeof req.body === "object") return req.body;
+  if (req.body && typeof req.body === "object") {
+    if (Buffer.byteLength(JSON.stringify(req.body)) > MAX_BODY_BYTES) throw Object.assign(new Error("Request is too large."), { status: 413 });
+    return req.body;
+  }
   let raw = "";
   for await (const chunk of req) {
     raw += chunk.toString();
@@ -58,7 +61,7 @@ function validateProblem(body, allowedTopic) {
   let problemUrl;
   try { problemUrl = new URL(body.url); }
   catch { return "Enter a valid LeetCode problem URL."; }
-  if (problemUrl.protocol !== "https:" || problemUrl.hostname !== "leetcode.com" || !/^\/problems\/[a-z0-9-]+\/?$/.test(problemUrl.pathname)) {
+  if (problemUrl.protocol !== "https:" || problemUrl.hostname !== "leetcode.com" || problemUrl.search || problemUrl.hash || problemUrl.username || problemUrl.password || !/^\/problems\/[a-z0-9-]+\/?$/.test(problemUrl.pathname)) {
     return "Use a link in the form https://leetcode.com/problems/problem-name/.";
   }
   if (!Array.isArray(body.walkthrough) || body.walkthrough.length < 3 || body.walkthrough.length > MAX_STEPS) return "Add 3 to 12 walkthrough steps.";
@@ -109,13 +112,23 @@ async function publishedPaths(settings, topic) {
   return new Set(data.filter(item => item.type === "file" && /^[a-z0-9-]+\.json$/.test(item.name)).map(item => item.path));
 }
 
+async function pagedGithub(settings, route) {
+  const items = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const result = await github(settings, route + (route.includes("?") ? "&" : "?") + "per_page=100&page=" + page);
+    if (!Array.isArray(result)) throw new Error("GitHub returned an invalid list.");
+    items.push(...result);
+    if (result.length < 100) return items;
+  }
+  throw new Error("The open review list is too large to validate safely.");
+}
+
 async function pendingProblemPaths(settings, topic) {
-  const pullRequests = await github(settings, "pulls?state=open&per_page=100");
+  const pullRequests = await pagedGithub(settings, "pulls?state=open");
   const folder = "content/problems/" + topic + "/";
   const paths = new Set();
   for (const pull of pullRequests) {
-    if (typeof pull.title !== "string" || !pull.title.startsWith("Problem submission: [" + topic + "]")) continue;
-    const files = await github(settings, "pulls/" + pull.number + "/files?per_page=100");
+    const files = await pagedGithub(settings, "pulls/" + pull.number + "/files");
     for (const file of files) {
       if (file.status !== "removed" && file.filename.startsWith(folder) && /^[a-z0-9-]+\.json$/.test(path.posix.basename(file.filename))) paths.add(file.filename);
     }
@@ -157,12 +170,25 @@ export default async function handler(req, res) {
     try {
       const problems = await listLocalProblems(topic.slug);
       const settings = repositorySettings();
+      let accepting = false;
+      let pendingCount = 0;
+      let availability = settings.ready ? "full" : "not_configured";
+      if (settings.ready && problems.length < settings.limit) {
+        try {
+          const [published, pending] = await Promise.all([publishedPaths(settings, topic.slug), pendingProblemPaths(settings, topic.slug)]);
+          pendingCount = [...pending].filter(item => !published.has(item)).length;
+          accepting = published.size + pendingCount < settings.limit;
+          availability = accepting ? "open" : "full";
+        } catch (error) { availability = "unavailable"; console.error("Contribution availability check failed:", error.message); }
+      }
       return reply(res, 200, {
         topic: topic.slug,
         problems,
         publishedCount: problems.length,
+        pendingCount,
         limit: settings.limit,
-        accepting: settings.ready && problems.length < settings.limit
+        availability,
+        accepting
       });
     } catch {
       return reply(res, 500, { error: "content_unavailable", message: "Published problem content could not be loaded." });
@@ -191,7 +217,7 @@ export default async function handler(req, res) {
       pendingProblemPaths(settings, topic.slug)
     ]);
     if (published.has(destination) || pending.has(destination)) return reply(res, 409, { error: "already_submitted", message: "A problem with this LeetCode URL is already published or awaiting review." });
-    if (published.size + pending.size >= settings.limit) return reply(res, 409, { error: "topic_limit_reached", message: "This topic has reached its owner-set problem limit, including open reviews." });
+    if (published.size + [...pending].filter(item => !published.has(item)).length >= settings.limit) return reply(res, 409, { error: "topic_limit_reached", message: "This topic has reached its owner-set problem limit, including open reviews." });
 
     const reference = await github(settings, "git/ref/heads/" + encodeURIComponent(settings.branch));
     const branch = "community/problem-" + slug + "-" + randomBytes(4).toString("hex");

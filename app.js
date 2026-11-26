@@ -1,15 +1,19 @@
+import { traceArrayOperation } from "./array-trace.mjs";
+
 const initial = [18, 42, 7, 29, 11, 35];
 let array = [...initial];
 let current = "access";
 let highlights = [2];
 let entries = [];
 let toastTimeout;
+let activeTrace = null;
+let traceStep = 0;
 
 const ops = {
   access: {title:"Access an item", hint:"Read the value at a known index.", name:"Access", complexity:"O(1)", detail:"A known index points straight to its slot. No other values need to be checked.", code:"value = array[index]", work:"slot read", index:true},
   update: {title:"Update an item", hint:"Replace the value at an index.", name:"Update", complexity:"O(1)", detail:"With a known index, one slot can be replaced directly. The array length stays the same.", code:"array[index] = value", work:"slot write", index:true, value:true, valueLabel:"New value"},
-  insert: {title:"Insert a value", hint:"Choose a position; later items shift right.", name:"Insert", complexity:"O(n)", detail:"The new value goes at the chosen index. Items after it move one slot to the right.", code:"for i = length down to index:\n  array[i + 1] = array[i]\narray[index] = value", work:"items shifted", index:true, value:true, valueLabel:"Value", end:true},
-  delete: {title:"Delete an item", hint:"Remove an index; later items shift left.", name:"Delete", complexity:"O(n)", detail:"After removal, every later item slides one slot left to close the gap.", code:"removed = array[index]\nfor i = index to length - 2:\n  array[i] = array[i + 1]", work:"items shifted", index:true},
+  insert: {title:"Insert a value", hint:"Choose a position; later items shift right.", name:"Insert", complexity:"O(n)", detail:"The new value goes at the chosen index. Items after it move one slot to the right.", code:"make room at the end\nfor i = length - 1 down to index:\n  array[i + 1] = array[i]\narray[index] = value", work:"items shifted", index:true, value:true, valueLabel:"Value", end:true},
+  delete: {title:"Delete an item", hint:"Remove an index; later items shift left.", name:"Delete", complexity:"O(n)", detail:"After removal, every later item slides one slot left to close the gap.", code:"removed = array[index]\nfor i = index to length - 2:\n  array[i] = array[i + 1]\nlength -= 1", work:"items shifted", index:true},
   search: {title:"Search for a value", hint:"Check values left to right until found.", name:"Search", complexity:"O(n)", detail:"Without a sorted index, search checks items one by one and may inspect the whole array.", code:"for i = 0 to length - 1:\n  if array[i] == target:\n    return i\nreturn -1", work:"comparisons", value:true, valueLabel:"Find value"},
   traverse: {title:"Traverse the array", hint:"Visit each value once and calculate the total.", name:"Traverse", complexity:"O(n)", detail:"A traversal processes each item in order. Work grows by one visit per item.", code:"total = 0\nfor value in array:\n  total += value", work:"items visited"}
 };
@@ -51,6 +55,8 @@ function showResult(message, error = false) {
 }
 
 function chooseOperation(name) {
+  activeTrace = null;
+  $("#tracePanel").hidden = true;
   current = name;
   const op = ops[name];
   document.querySelectorAll(".operation-button").forEach(button => {
@@ -98,45 +104,57 @@ function numericValue() {
 function run(event) {
   event.preventDefault();
   const op = ops[current];
-  let work = 0;
-  let result;
   highlights = [];
   try {
-    if (current === "access") {
-      const i = indexValue(); highlights = [i]; work = 1; result = `Index ${i} contains ${array[i]}.`;
-    } else if (current === "update") {
-      const i = indexValue(), value = numericValue(), old = array[i];
-      array[i] = value; highlights = [i]; work = 1; result = `Updated index ${i}: ${old} → ${value}.`;
-    } else if (current === "insert") {
-      const i = indexValue(true), value = numericValue();
-      work = array.length - i; array.splice(i, 0, value); highlights = [i]; result = `Inserted ${value} at index ${i}; shifted ${work} ${work === 1 ? "item" : "items"}.`;
-    } else if (current === "delete") {
-      const i = indexValue(), removed = array[i];
-      work = array.length - i - 1; array.splice(i, 1); highlights = array.length ? [Math.min(i, array.length - 1)] : [];
-      result = `Removed ${removed} from index ${i}; shifted ${work} ${work === 1 ? "item" : "items"}.`;
-    } else if (current === "search") {
-      const target = numericValue(); let found = -1;
-      for (let i = 0; i < array.length; i++) { work++; highlights.push(i); if (array[i] === target) { found = i; break; } }
-      result = found >= 0 ? `Found ${target} at index ${found} after ${work} ${work === 1 ? "check" : "checks"}.` : array.length ? `${target} was not found after ${work} checks.` : "The array is empty; there were no values to check.";
-    } else {
-      let total = 0;
-      for (let i = 0; i < array.length; i++) { highlights.push(i); total += array[i]; work++; }
-      result = array.length ? `Visited ${work} items. Their total is ${total}.` : "The array is empty; there were no items to visit.";
-    }
+    const index = op.index ? indexValue(current === "insert") : undefined;
+    const value = op.value ? numericValue() : undefined;
+    const trace = traceArrayOperation(array, current, { index, value });
+    array = trace.values;
+    highlights = trace.highlights;
     renderArray();
-    showResult(result);
-    $("#workMetric").textContent = `${work} ${op.work}`;
-    addHistory(op.name, `${work} ${op.work}`, current === "access" ? String(array[Number(inputIndex.value)]) : current === "search" ? (result.startsWith("Found") ? "found" : "not found") : "done");
+    showResult(trace.result);
+    $("#workMetric").textContent = `${trace.work} ${op.work}`;
+    addHistory(op.name, `${trace.work} ${op.work}`, current === "access" ? String(array[index]) : current === "search" ? (trace.result.startsWith("Found") ? "found" : "not found") : "done");
+    activeTrace = trace;
+    traceStep = 0;
+    $("#tracePanel").hidden = false;
+    renderTrace();
     inputIndex.max = String(array.length);
     if (current === "insert") inputIndex.value = String(Math.min(Number(inputIndex.value), array.length));
     if (current === "delete") inputIndex.value = String(Math.min(Number(inputIndex.value), Math.max(0, array.length - 1)));
   } catch (error) {
+    activeTrace = null;
+    $("#tracePanel").hidden = true;
     highlights = [];
     renderArray();
     showResult(error.message, true);
     $("#workMetric").textContent = "No operation run";
   }
 }
+
+function renderTrace() {
+  if (!activeTrace) return;
+  const frame = activeTrace.frames[traceStep];
+  $("#tracePosition").textContent = `Step ${traceStep + 1} of ${activeTrace.frames.length}`;
+  $("#traceExplanation").textContent = frame.explanation;
+  $("#traceCode").textContent = frame.code;
+  const cells = frame.values.map((value, index) => {
+    const cell = document.createElement("span");
+    cell.className = `trace-value${frame.active.includes(index) ? " active" : ""}`;
+    cell.setAttribute("role", "listitem");
+    cell.setAttribute("aria-label", `Index ${index}: ${value === null ? "empty" : value}`);
+    const number = document.createElement("small"); number.textContent = String(index);
+    const content = document.createElement("strong"); content.textContent = value === null ? "·" : String(value);
+    cell.append(number, content);
+    return cell;
+  });
+  $("#traceValues").replaceChildren(...cells);
+  $("#tracePrevious").disabled = traceStep === 0;
+  $("#traceNext").disabled = traceStep === activeTrace.frames.length - 1;
+}
+
+$("#tracePrevious").addEventListener("click", () => { if (activeTrace && traceStep > 0) { traceStep -= 1; renderTrace(); } });
+$("#traceNext").addEventListener("click", () => { if (activeTrace && traceStep < activeTrace.frames.length - 1) { traceStep += 1; renderTrace(); } });
 
 function addHistory(name, work, outcome) {
   entries.unshift({name, work, outcome});
@@ -166,6 +184,7 @@ function toast(message) {
 document.querySelectorAll(".operation-button").forEach(button => button.addEventListener("click", () => chooseOperation(button.dataset.operation)));
 $("#operationForm").addEventListener("submit", run);
 $("#resetArray").addEventListener("click", () => {
+  activeTrace = null; $("#tracePanel").hidden = true;
   array = [...initial]; highlights = []; renderArray(); showResult("Sample array restored."); $("#workMetric").textContent = `0 ${ops[current].work}`; toast("Sample array restored.");
 });
 $("#clearHistory").addEventListener("click", () => { entries = []; renderHistory(); toast("Operation history cleared."); });
@@ -314,11 +333,11 @@ function renderProblems(problems) {
 function setContributionState(data) {
   const status = $("#contributionStatus");
   if (data.accepting && Number.isInteger(data.limit)) {
-    status.textContent = `Problem suggestions are open. ${data.publishedCount} of ${data.limit} published entries; open reviews also count toward the cap.`;
+    status.textContent = `Problem suggestions are open. ${data.publishedCount} published and ${data.pendingCount} awaiting review out of ${data.limit} allowed.`;
     $("#openProblemDialog").disabled = false;
   } else {
-    status.textContent = Number.isInteger(data.limit) && data.publishedCount >= data.limit
-      ? "The owner-set problem limit for this topic has been reached."
+    status.textContent = data.availability === "full" ? "The owner-set problem limit for this topic has been reached, including open reviews."
+      : data.availability === "unavailable" ? "Problem suggestions are temporarily unavailable. Published problems remain readable."
       : "Problem suggestions are closed until the owner sets the per-topic limit and server GitHub credentials.";
     $("#openProblemDialog").disabled = true;
   }
@@ -332,7 +351,10 @@ async function loadProblems() {
     renderProblems(data.problems || []);
     setContributionState(data);
   } catch (error) {
-    renderProblems([]);
+    const empty = document.createElement("p");
+    empty.className = "problem-empty";
+    empty.textContent = "Published problems could not be loaded right now.";
+    $("#problemList").replaceChildren(empty);
     $("#contributionStatus").textContent = error.message || "The problem library is temporarily unavailable.";
     $("#openProblemDialog").disabled = true;
   }

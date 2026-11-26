@@ -8,5 +8,9 @@
   { "slug": "binary-search", "title": "Binary Search", "problemContributions": false, "priority": 7 },
   { "slug": "trees", "title": "Trees", "problemContributions": false, "priority": 8 },
   { "slug": "graphs", "title": "Graphs", "problemContributions": false, "priority": 9 },
-  { "slug": "dynamic-programming", "title": "Dynamic Programming", "problemContributions": false, "priority": 10 }
+  { "slug": "sorting-searching", "title": "Sorting and Searching", "problemContributions": false, "priority": 10 },
+  { "slug": "recursion-backtracking", "title": "Recursion and Backtracking", "problemContributions": false, "priority": 11 },
+  { "slug": "greedy-algorithms", "title": "Greedy Algorithms", "problemContributions": false, "priority": 12 },
+  { "slug": "dynamic-programming", "title": "Dynamic Programming", "problemContributions": false, "priority": 13 },
+  { "slug": "bit-manipulation", "title": "Bit Manipulation", "problemContributions": false, "priority": 14 }
 ]

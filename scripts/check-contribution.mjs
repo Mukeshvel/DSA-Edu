@@ -4,6 +4,7 @@ const repository = process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN;
 const pullNumber = process.env.GITHUB_PR_NUMBER;
 const baseSha = process.env.GITHUB_BASE_SHA;
+const headSha = process.env.GITHUB_HEAD_SHA;
 const rawLimit = process.env.PROBLEM_LIMIT_PER_TOPIC;
 const limit = /^\d+$/.test(rawLimit || "") ? Number(rawLimit) : 0;
 
@@ -12,14 +13,15 @@ function fail(message) {
   process.exit(1);
 }
 
-if (!repository || !token || !pullNumber || !baseSha) fail("GitHub pull request metadata is unavailable.");
+if (!repository || !token || !pullNumber || !baseSha || !headSha) fail("GitHub pull request metadata is unavailable.");
 if (!Number.isSafeInteger(limit) || limit <= 0) fail("Set the positive Actions variable PROBLEM_LIMIT_PER_TOPIC before accepting problem contributions.");
 
-async function api(route) {
+async function api(route, allow404 = false) {
   const response = await fetch("https://api.github.com/repos/" + repository + "/" + route, {
     headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28" }
   });
   const data = await response.json().catch(() => ({}));
+  if (response.status === 404 && allow404) return null;
   if (!response.ok) fail("GitHub API returned " + response.status + " for " + route + ": " + (data.message || "unknown error"));
   return data;
 }
@@ -59,8 +61,10 @@ const added = additions[0];
 const topic = topics.find(item => item.slug === added.topic && item.problemContributions === true);
 if (!topic) fail("The topic is not enabled for problem contributions: " + added.topic);
 
+const proposed = await api("contents/" + added.filename + "?ref=" + encodeURIComponent(headSha));
+if (proposed.type !== "file" || proposed.encoding !== "base64" || typeof proposed.content !== "string" || proposed.size > 64_000) fail("The proposed problem must be a JSON file smaller than 64 KB.");
 let problem;
-try { problem = JSON.parse(await readFile(added.filename, "utf8")); }
+try { problem = JSON.parse(Buffer.from(proposed.content, "base64").toString("utf8")); }
 catch { fail("The new problem file is not valid JSON: " + added.filename); }
 
 const expectedKeys = ["schemaVersion", "topic", "slug", "title", "url", "difficulty", "approach", "language", "solutionCode", "walkthrough"].sort();
@@ -72,7 +76,7 @@ if (typeof problem.url !== "string") fail("Problem URL is missing.");
 let problemSlug;
 try {
   const parsed = new URL(problem.url);
-  if (parsed.protocol !== "https:" || parsed.hostname !== "leetcode.com" || !/^\/problems\/[a-z0-9-]+\/?$/.test(parsed.pathname)) fail("Problem URL must be a canonical LeetCode problem URL.");
+  if (parsed.protocol !== "https:" || parsed.hostname !== "leetcode.com" || parsed.search || parsed.hash || parsed.username || parsed.password || !/^\/problems\/[a-z0-9-]+\/?$/.test(parsed.pathname)) fail("Problem URL must be a canonical LeetCode problem URL.");
   problemSlug = parsed.pathname.split("/").filter(Boolean).at(-1);
 } catch { fail("Problem URL is invalid."); }
 if (problemSlug !== added.slug) fail("The file slug must match the LeetCode URL.");
@@ -87,10 +91,7 @@ for (const step of problem.walkthrough) {
   if (typeof step.code !== "string" || step.code.length > 4000) fail("A walkthrough code snapshot is invalid.");
 }
 
-const baseFiles = await api("contents/content/problems/" + added.topic + "?ref=" + encodeURIComponent(baseSha)).catch(error => {
-  if (String(error.message).includes("404")) return [];
-  throw error;
-});
+const baseFiles = await api("contents/content/problems/" + added.topic + "?ref=" + encodeURIComponent(baseSha), true) || [];
 const published = new Set(Array.isArray(baseFiles) ? baseFiles.filter(item => item.type === "file" && /^[a-z0-9-]+\.json$/.test(item.name)).map(item => item.path) : []);
 const candidates = new Set();
 const openPulls = await paged("pulls?state=open");

@@ -7,7 +7,7 @@
     <meta name="description" content="An interactive lesson on arrays and their core operations." />
     <title>Arrays · Algo Lab</title>
     <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
+    <script src="./app.js" type="module"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -34,25 +34,18 @@
               <p class="eyebrow">YOUR COURSE</p>
               <h2>Foundations</h2>
             </div>
-            <span class="sidebar-count">4 lessons</span>
+            <span class="sidebar-count">Arrays path</span>
           </div>
-          <div class="course-progress"><span></span></div>
-          <p class="progress-copy">1 of 4 lessons explored</p>
+          <p class="progress-copy">Explore the idea, trace an operation, then practice.</p>
 
           <p class="eyebrow section-eyebrow">LESSONS</p>
           <nav class="lesson-nav" aria-label="Foundations lessons">
             <a class="lesson-link" href="#lesson" aria-current="page">
               <span class="lesson-number active-number">01</span><span><strong>Arrays</strong><small>Indexing & operations</small></span><span class="current-dot" aria-label="Current lesson"></span>
             </a>
-            <div class="lesson-link muted-link">
-              <span class="lesson-number">02</span><span><strong>Memory & Pointers</strong><small>Addresses and references</small></span><span class="lock-mark" aria-hidden="true">›</span>
-            </div>
-            <div class="lesson-link muted-link">
-              <span class="lesson-number">03</span><span><strong>Recursion</strong><small>Functions that call themselves</small></span><span class="lock-mark" aria-hidden="true">›</span>
-            </div>
-            <div class="lesson-link muted-link">
-              <span class="lesson-number">04</span><span><strong>Divide & Conquer</strong><small>Break a problem into parts</small></span><span class="lock-mark" aria-hidden="true">›</span>
-            </div>
+            <a class="lesson-link" href="#visualizer"><span class="lesson-number">02</span><span><strong>Trace operations</strong><small>See each change</small></span></a>
+            <a class="lesson-link" href="#concepts"><span class="lesson-number">03</span><span><strong>Cost of operations</strong><small>Time and space</small></span></a>
+            <a class="lesson-link" href="#practice"><span class="lesson-number">04</span><span><strong>Practice</strong><small>Guided solutions</small></span></a>
           </nav>
           <div class="sidebar-note">
             <span class="note-icon" aria-hidden="true">✦</span>
@@ -62,7 +55,7 @@
         </aside>
 
         <main class="lesson-main" id="lesson">
-          <div class="lesson-kicker"><span>01</span><span class="crumb-divider">/</span><span>FOUNDATIONS</span><span class="crumb-divider">/</span><span>ARRAYS & STRINGS</span><span class="lesson-tag">LESSON 1 OF 10</span></div>
+          <div class="lesson-kicker"><span>01</span><span class="crumb-divider">/</span><span>FOUNDATIONS</span><span class="crumb-divider">/</span><span>ARRAYS</span><span class="lesson-tag">TOPIC 1</span></div>
           <section class="lesson-heading" aria-labelledby="pageTitle">
             <div>
               <h1 id="pageTitle">Arrays<span class="title-period">.</span></h1>
@@ -101,7 +94,15 @@
               <label class="field" id="valueField" hidden><span id="valueLabel">Value</span><input id="valueInput" type="number" value="24" step="1" inputmode="numeric" aria-label="Value" /></label>
               <button class="run-button" type="submit"><span>Run operation</span><span aria-hidden="true">↗</span></button>
             </form>
-            <div class="result-strip" id="resultStrip" aria-live="polite" aria-atomic="true"><span class="result-icon" aria-hidden="true">✓</span><span id="resultText">Index 2 contains <strong>7</strong>.</span><span class="result-complexity" id="resultComplexity">O(1)</span></div>
+            <div class="result-strip" id="resultStrip" aria-live="polite" aria-atomic="true"><span class="result-icon" aria-hidden="true">·</span><span id="resultText">Choose values, then run an operation.</span><span class="result-complexity" id="resultComplexity">O(1)</span></div>
+          </section>
+
+          <section class="trace-card panel" id="tracePanel" aria-labelledby="traceTitle" hidden>
+            <div class="trace-heading"><div><p class="eyebrow">EXECUTION TRACE</p><h2 id="traceTitle">Follow the code</h2></div><span id="tracePosition">Step 1 of 1</span></div>
+            <p class="trace-explanation" id="traceExplanation" aria-live="polite"></p>
+            <code class="trace-code" id="traceCode"></code>
+            <div class="trace-values" id="traceValues" role="list" aria-label="Array at this step"></div>
+            <div class="trace-controls"><button type="button" id="tracePrevious">← Previous step</button><button type="button" id="traceNext">Next step →</button></div>
           </section>
 
           <section class="lesson-lower" aria-label="Array details">
@@ -118,6 +119,7 @@
                 <div><span class="complexity-name">Insert or remove in the middle</span><span class="complexity-pill linear">O(n)</span></div>
                 <div><span class="complexity-name">Visit every item</span><span class="complexity-pill linear">O(n)</span></div>
               </div>
+              <p class="complexity-note">The trace counts reads, comparisons, or shifts. Space here means extra storage beyond the array: access, update, search, and traversal use O(1); growing an array can require O(n) storage when its backing memory must move.</p>
             </article>
           </section>
 
@@ -128,7 +130,7 @@
                 <h2 id="practiceTitle">Problems that use arrays</h2>
                 <p class="practice-intro">Curated problems pair a real prompt with a traceable, step-by-step solution.</p>
               </div>
-              <button class="contribute-button" id="openProblemDialog" type="button">Suggest a problem <span aria-hidden="true">↗</span></button>
+              <button class="contribute-button" id="openProblemDialog" type="button" disabled>Suggest a problem <span aria-hidden="true">↗</span></button>
             </div>
             <p class="contribution-status" id="contributionStatus" role="status" aria-live="polite">Checking the contribution channel…</p>
             <div class="problem-list" id="problemList" aria-live="polite">
@@ -142,7 +144,7 @@
             <div class="rail-card-heading"><div><p class="eyebrow">OPERATION</p><h2 id="detailTitle">Access</h2></div><span class="complexity-pill constant" id="railComplexity">O(1)</span></div>
             <p class="rail-copy" id="detailCopy">Because the index is known, the array can jump directly to that slot. No other values need to be checked.</p>
             <div class="code-card"><div class="code-heading"><span class="code-dot"></span><span>pseudocode</span><span class="code-language">ARRAY</span></div><pre><code id="pseudocode">value = array[index]</code></pre></div>
-            <div class="operation-metric"><span>WORK THIS RUN</span><strong id="workMetric">1 slot read</strong></div>
+            <div class="operation-metric"><span>WORK THIS RUN</span><strong id="workMetric">0 slot read</strong></div>
           </section>
 
           <section class="rail-card history-card panel" aria-labelledby="historyTitle">
