@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/problem-submissions.js": {
+      "includeFiles": "content/**"
+    }
+  }
+}

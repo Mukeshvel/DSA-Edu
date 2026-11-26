@@ -191,3 +191,218 @@ try {
 } catch { /* No persistence is required for interaction. */ }
 
 renderArray();
+
+const problemDialog = $("#problemDialog");
+const problemForm = $("#problemForm");
+const walkthroughFields = $("#walkthroughFields");
+const addStepButton = $("#addWalkthroughStep");
+const submitProblemButton = $("#submitProblem");
+let walkthroughCount = 0;
+
+function refreshWalkthroughLabels() {
+  const steps = [...walkthroughFields.querySelectorAll(".walkthrough-step")];
+  steps.forEach((step, index) => {
+    step.querySelector(".step-number").textContent = `STEP ${String(index + 1).padStart(2, "0")}`;
+    const remove = step.querySelector(".remove-step");
+    remove.hidden = steps.length <= 3;
+  });
+  walkthroughCount = steps.length;
+  addStepButton.disabled = walkthroughCount >= 12;
+}
+
+function addWalkthroughField() {
+  if (walkthroughCount >= 12) return;
+  const fieldset = document.createElement("fieldset");
+  fieldset.className = "walkthrough-step";
+  const legend = document.createElement("legend");
+  legend.className = "step-number";
+  fieldset.append(legend);
+
+  const makeField = (labelText, name, tagName, attributes = {}) => {
+    const label = document.createElement("label");
+    label.className = "contribution-field step-field";
+    const caption = document.createElement("span");
+    caption.textContent = labelText;
+    const input = document.createElement(tagName);
+    input.name = name;
+    Object.entries(attributes).forEach(([key, value]) => input.setAttribute(key, value));
+    label.append(caption, input);
+    fieldset.append(label);
+  };
+
+  makeField("Step title", "stepTitle", "input", { required: "", maxlength: "90", placeholder: "Track what the current value represents" });
+  makeField("Explanation", "stepExplanation", "textarea", { required: "", maxlength: "900", rows: "2", placeholder: "Explain the decision in this step." });
+  makeField("Code at this point (optional)", "stepCode", "textarea", { maxlength: "4000", rows: "3", spellcheck: "false", placeholder: "Show the small code change or relevant lines." });
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "text-button remove-step";
+  remove.textContent = "Remove step";
+  remove.addEventListener("click", () => { if (walkthroughCount > 3) { fieldset.remove(); refreshWalkthroughLabels(); } });
+  fieldset.append(remove);
+  walkthroughFields.append(fieldset);
+  refreshWalkthroughLabels();
+}
+
+function renderProblem(problem) {
+  const article = document.createElement("article");
+  article.className = "problem-entry";
+  const head = document.createElement("div");
+  head.className = "problem-entry-head";
+  const title = document.createElement("h3");
+  title.textContent = problem.title;
+  const difficulty = document.createElement("span");
+  difficulty.className = `difficulty-pill ${String(problem.difficulty).toLowerCase()}`;
+  difficulty.textContent = problem.difficulty;
+  head.append(title, difficulty);
+
+  const approach = document.createElement("p");
+  approach.className = "problem-approach";
+  approach.textContent = problem.approach;
+  const link = document.createElement("a");
+  link.className = "problem-link";
+  link.href = problem.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Open the problem on LeetCode";
+  article.append(head, approach, link);
+
+  const details = document.createElement("details");
+  details.className = "problem-solution";
+  const summary = document.createElement("summary");
+  summary.textContent = `Read the ${problem.language} walkthrough`;
+  const solution = document.createElement("pre");
+  const code = document.createElement("code");
+  code.textContent = problem.solutionCode;
+  solution.append(code);
+  const steps = document.createElement("ol");
+  steps.className = "problem-walkthrough";
+  for (const item of problem.walkthrough || []) {
+    const li = document.createElement("li");
+    const stepTitle = document.createElement("strong");
+    stepTitle.textContent = item.title;
+    const explanation = document.createElement("p");
+    explanation.textContent = item.explanation;
+    li.append(stepTitle, explanation);
+    if (item.code) {
+      const stepCode = document.createElement("pre");
+      const stepCodeText = document.createElement("code");
+      stepCodeText.textContent = item.code;
+      stepCode.append(stepCodeText);
+      li.append(stepCode);
+    }
+    steps.append(li);
+  }
+  details.append(summary, steps, solution);
+  article.append(details);
+  return article;
+}
+
+function renderProblems(problems) {
+  const list = $("#problemList");
+  list.replaceChildren();
+  if (!problems.length) {
+    const empty = document.createElement("p");
+    empty.className = "problem-empty";
+    empty.textContent = "No array problems have been published yet. The lesson and simulator are ready; reviewed problems will appear here.";
+    list.append(empty);
+    return;
+  }
+  problems.forEach(problem => list.append(renderProblem(problem)));
+}
+
+function setContributionState(data) {
+  const status = $("#contributionStatus");
+  if (data.accepting && Number.isInteger(data.limit)) {
+    status.textContent = `Problem suggestions are open. ${data.publishedCount} of ${data.limit} published entries; open reviews also count toward the cap.`;
+    $("#openProblemDialog").disabled = false;
+  } else {
+    status.textContent = Number.isInteger(data.limit) && data.publishedCount >= data.limit
+      ? "The owner-set problem limit for this topic has been reached."
+      : "Problem suggestions are closed until the owner sets the per-topic limit and server GitHub credentials.";
+    $("#openProblemDialog").disabled = true;
+  }
+}
+
+async function loadProblems() {
+  try {
+    const response = await fetch("/api/problem-submissions?topic=arrays", { headers: { Accept: "application/json" } });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Published problems could not be loaded.");
+    renderProblems(data.problems || []);
+    setContributionState(data);
+  } catch (error) {
+    renderProblems([]);
+    $("#contributionStatus").textContent = error.message || "The problem library is temporarily unavailable.";
+    $("#openProblemDialog").disabled = true;
+  }
+}
+
+function showFormMessage(message, kind = "") {
+  const feedback = $("#formFeedback");
+  feedback.className = `form-feedback ${kind}`;
+  feedback.replaceChildren();
+  if (typeof message === "string") feedback.textContent = message;
+  else feedback.append(message);
+}
+
+addWalkthroughField();
+addWalkthroughField();
+addWalkthroughField();
+$("#openProblemDialog").addEventListener("click", () => problemDialog.showModal());
+$("#closeProblemDialog").addEventListener("click", () => problemDialog.close());
+$("#cancelProblemDialog").addEventListener("click", () => problemDialog.close());
+problemDialog.addEventListener("click", event => { if (event.target === problemDialog) problemDialog.close(); });
+addStepButton.addEventListener("click", addWalkthroughField);
+
+problemForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!problemForm.reportValidity()) return;
+  const form = new FormData(problemForm);
+  const payload = {
+    topic: "arrays",
+    title: String(form.get("title") || "").trim(),
+    url: String(form.get("url") || "").trim(),
+    difficulty: String(form.get("difficulty") || ""),
+    approach: String(form.get("approach") || "").trim(),
+    language: String(form.get("language") || ""),
+    solutionCode: String(form.get("solutionCode") || ""),
+    website: String(form.get("website") || ""),
+    walkthrough: [...walkthroughFields.querySelectorAll(".walkthrough-step")].map(step => ({
+      title: step.querySelector('[name="stepTitle"]').value.trim(),
+      explanation: step.querySelector('[name="stepExplanation"]').value.trim(),
+      code: step.querySelector('[name="stepCode"]').value
+    }))
+  };
+
+  submitProblemButton.disabled = true;
+  showFormMessage("Validating the entry and opening a review request…");
+  try {
+    const response = await fetch("/api/problem-submissions?topic=arrays", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || "The suggestion could not be submitted.");
+    const note = document.createElement("span");
+    note.append(document.createTextNode("Submitted for review. "));
+    const link = document.createElement("a");
+    link.href = result.pullRequestUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "View pull request";
+    note.append(link);
+    showFormMessage(note, "success");
+    problemForm.reset();
+    [...walkthroughFields.querySelectorAll(".walkthrough-step")].slice(3).forEach(step => step.remove());
+    walkthroughFields.querySelectorAll(".walkthrough-step").forEach(step => step.querySelectorAll("input, textarea").forEach(input => { input.value = ""; }));
+    refreshWalkthroughLabels();
+  } catch (error) {
+    showFormMessage(error.message || "The suggestion could not be submitted.", "error");
+  } finally {
+    submitProblemButton.disabled = false;
+  }
+});
+
+loadProblems();

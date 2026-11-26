@@ -1,0 +1,30 @@
+name: Contribution boundary
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: contribution-boundary-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  allow-problem-content-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate allowed paths, problem shape, and owner quota
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PROBLEM_LIMIT_PER_TOPIC: ${{ vars.PROBLEM_LIMIT_PER_TOPIC }}
+        run: node scripts/check-contribution.mjs

@@ -1,0 +1,12 @@
+[
+  { "slug": "arrays", "title": "Arrays", "problemContributions": true, "priority": 1 },
+  { "slug": "strings", "title": "Strings", "problemContributions": false, "priority": 2 },
+  { "slug": "hash-maps", "title": "Hash Maps", "problemContributions": false, "priority": 3 },
+  { "slug": "two-pointers", "title": "Two Pointers", "problemContributions": false, "priority": 4 },
+  { "slug": "stacks-queues", "title": "Stacks & Queues", "problemContributions": false, "priority": 5 },
+  { "slug": "linked-lists", "title": "Linked Lists", "problemContributions": false, "priority": 6 },
+  { "slug": "binary-search", "title": "Binary Search", "problemContributions": false, "priority": 7 },
+  { "slug": "trees", "title": "Trees", "problemContributions": false, "priority": 8 },
+  { "slug": "graphs", "title": "Graphs", "problemContributions": false, "priority": 9 },
+  { "slug": "dynamic-programming", "title": "Dynamic Programming", "problemContributions": false, "priority": 10 }
+]

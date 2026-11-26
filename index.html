@@ -120,6 +120,21 @@
               </div>
             </article>
           </section>
+
+          <section class="practice-section panel" id="practice" aria-labelledby="practiceTitle">
+            <div class="practice-heading">
+              <div>
+                <p class="eyebrow">PRACTICE LIBRARY</p>
+                <h2 id="practiceTitle">Problems that use arrays</h2>
+                <p class="practice-intro">Curated problems pair a real prompt with a traceable, step-by-step solution.</p>
+              </div>
+              <button class="contribute-button" id="openProblemDialog" type="button">Suggest a problem <span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="contribution-status" id="contributionStatus" role="status" aria-live="polite">Checking the contribution channel…</p>
+            <div class="problem-list" id="problemList" aria-live="polite">
+              <p class="problem-empty">Loading published problems…</p>
+            </div>
+          </section>
         </main>
 
         <aside class="lesson-rail" aria-label="Operation details">
@@ -141,6 +156,31 @@
           </section>
         </aside>
       </div>
+      <dialog class="problem-dialog" id="problemDialog" aria-labelledby="dialogTitle">
+        <form class="problem-form" id="problemForm">
+          <div class="dialog-heading">
+            <div><p class="eyebrow">COMMUNITY CONTRIBUTION</p><h2 id="dialogTitle">Suggest an array problem</h2></div>
+            <button class="icon-button dialog-close" id="closeProblemDialog" type="button" aria-label="Close form">×</button>
+          </div>
+          <p class="dialog-copy">Your entry becomes a reviewable pull request. The published lesson and application code stay read-only to contributors.</p>
+          <label class="contribution-field"><span>Problem title</span><input name="title" required maxlength="100" placeholder="Two Sum" /></label>
+          <div class="form-row">
+            <label class="contribution-field"><span>LeetCode URL</span><input name="url" type="url" required maxlength="240" placeholder="https://leetcode.com/problems/two-sum/" /></label>
+            <label class="contribution-field difficulty-field"><span>Difficulty</span><select name="difficulty" required><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select></label>
+          </div>
+          <label class="contribution-field"><span>Approach in plain language</span><textarea name="approach" required maxlength="1200" rows="3" placeholder="Explain the key idea and why it works."></textarea></label>
+          <div class="form-row">
+            <label class="contribution-field language-field"><span>Solution language</span><select name="language" required><option>JavaScript</option><option>Python</option><option>Java</option><option>C++</option><option>TypeScript</option></select></label>
+          </div>
+          <label class="contribution-field"><span>Complete solution</span><textarea name="solutionCode" class="code-input" required maxlength="20000" rows="7" spellcheck="false" placeholder="Paste a complete, readable solution."></textarea></label>
+          <div class="walkthrough-heading"><div><strong>Step-by-step walkthrough</strong><span>At least three steps. Each step can show the code reached so far.</span></div><button class="text-button" id="addWalkthroughStep" type="button">＋ Add step</button></div>
+          <div class="walkthrough-fields" id="walkthroughFields"></div>
+          <label class="website-check" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+          <div class="dialog-actions"><button class="text-button cancel-contribution" id="cancelProblemDialog" type="button">Cancel</button><button class="run-button submit-contribution" id="submitProblem" type="submit"><span>Send for review</span><span aria-hidden="true">↗</span></button></div>
+          <p class="review-note">A maintainer reviews every contribution before it appears in the public library.</p>
+        </form>
+      </dialog>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
   </body>
