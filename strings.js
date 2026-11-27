@@ -104,4 +104,7 @@ try { if (localStorage.getItem("algo-lab-theme") === "light") { document.documen
 
 renderCharacters();
 runStringOperation();
-loadPractice("strings", $("#stringProblemList"), $("#stringsContributionStatus"));
+const openedAtPractice = window.location?.hash === "#stringPractice";
+loadPractice("strings", $("#stringProblemList"), $("#stringsContributionStatus")).then(() => {
+  if (openedAtPractice && window.location?.hash === "#stringPractice") $("#stringPractice").scrollIntoView({ block: "start" });
+});
