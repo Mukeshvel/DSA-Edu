@@ -1,4 +1,5 @@
 import { traceArrayOperation } from "./array-trace.mjs";
+import { renderProblem as renderPracticeProblem } from "./practice-library.mjs";
 
 const initial = [18, 42, 7, 29, 11, 35];
 let array = [...initial];
@@ -102,7 +103,7 @@ function numericValue() {
 }
 
 function run(event) {
-  event.preventDefault();
+  event?.preventDefault();
   const op = ops[current];
   highlights = [];
   try {
@@ -210,6 +211,7 @@ try {
 } catch { /* No persistence is required for interaction. */ }
 
 renderArray();
+run();
 
 const problemDialog = $("#problemDialog");
 const problemForm = $("#problemForm");
@@ -263,60 +265,6 @@ function addWalkthroughField() {
   refreshWalkthroughLabels();
 }
 
-function renderProblem(problem) {
-  const article = document.createElement("article");
-  article.className = "problem-entry";
-  const head = document.createElement("div");
-  head.className = "problem-entry-head";
-  const title = document.createElement("h3");
-  title.textContent = problem.title;
-  const difficulty = document.createElement("span");
-  difficulty.className = `difficulty-pill ${String(problem.difficulty).toLowerCase()}`;
-  difficulty.textContent = problem.difficulty;
-  head.append(title, difficulty);
-
-  const approach = document.createElement("p");
-  approach.className = "problem-approach";
-  approach.textContent = problem.approach;
-  const link = document.createElement("a");
-  link.className = "problem-link";
-  link.href = problem.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "Open the problem on LeetCode";
-  article.append(head, approach, link);
-
-  const details = document.createElement("details");
-  details.className = "problem-solution";
-  const summary = document.createElement("summary");
-  summary.textContent = `Read the ${problem.language} walkthrough`;
-  const solution = document.createElement("pre");
-  const code = document.createElement("code");
-  code.textContent = problem.solutionCode;
-  solution.append(code);
-  const steps = document.createElement("ol");
-  steps.className = "problem-walkthrough";
-  for (const item of problem.walkthrough || []) {
-    const li = document.createElement("li");
-    const stepTitle = document.createElement("strong");
-    stepTitle.textContent = item.title;
-    const explanation = document.createElement("p");
-    explanation.textContent = item.explanation;
-    li.append(stepTitle, explanation);
-    if (item.code) {
-      const stepCode = document.createElement("pre");
-      const stepCodeText = document.createElement("code");
-      stepCodeText.textContent = item.code;
-      stepCode.append(stepCodeText);
-      li.append(stepCode);
-    }
-    steps.append(li);
-  }
-  details.append(summary, steps, solution);
-  article.append(details);
-  return article;
-}
-
 function renderProblems(problems) {
   const list = $("#problemList");
   list.replaceChildren();
@@ -327,7 +275,7 @@ function renderProblems(problems) {
     list.append(empty);
     return;
   }
-  problems.forEach(problem => list.append(renderProblem(problem)));
+  problems.forEach((problem, index) => list.append(renderPracticeProblem(problem, index === 0)));
 }
 
 function setContributionState(data) {
@@ -335,11 +283,13 @@ function setContributionState(data) {
   if (data.accepting && Number.isInteger(data.limit)) {
     status.textContent = `Problem suggestions are open. ${data.publishedCount} published and ${data.pendingCount} awaiting review out of ${data.limit} allowed.`;
     $("#openProblemDialog").disabled = false;
+    $("#openProblemDialog").hidden = false;
   } else {
     status.textContent = data.availability === "full" ? "The owner-set problem limit for this topic has been reached, including open reviews."
       : data.availability === "unavailable" ? "Problem suggestions are temporarily unavailable. Published problems remain readable."
       : "Problem suggestions are closed until the owner sets the per-topic limit and server GitHub credentials.";
     $("#openProblemDialog").disabled = true;
+    $("#openProblemDialog").hidden = true;
   }
 }
 
@@ -357,6 +307,7 @@ async function loadProblems() {
     $("#problemList").replaceChildren(empty);
     $("#contributionStatus").textContent = error.message || "The problem library is temporarily unavailable.";
     $("#openProblemDialog").disabled = true;
+    $("#openProblemDialog").hidden = true;
   }
 }
 
@@ -427,4 +378,7 @@ problemForm.addEventListener("submit", async event => {
   }
 });
 
-loadProblems();
+const openedAtPractice = window.location?.hash === "#practice";
+loadProblems().then(() => {
+  if (openedAtPractice && window.location?.hash === "#practice") $("#practice").scrollIntoView({ block: "start" });
+});

@@ -1,7 +1,7 @@
 /* Readable lesson layout shared by the completed topic pages. */
 html { scroll-behavior: auto; }
 body { font-size: 16px; }
-#stringLab, #stringCost, #stringPractice { scroll-margin-top: 82px; }
+#stringLab, #stringCost, #stringPractice, #visualizer, #concepts, #practice { scroll-margin-top: 82px; }
 .topbar { height: 72px; padding-inline: 28px; }
 .topbar-lab-link, .return-to-lab {
   display: inline-flex; align-items: center; gap: 9px;
@@ -34,6 +34,7 @@ h1 { font-size: clamp(48px, 5vw, 70px); }
 .panel-heading { min-height: 84px; padding: 17px 22px; }
 .panel-heading h2 { font-size: 25px; }
 .array-meta, .array-meta code { font-size: 13px; }
+.reset-button { min-height: 34px; padding: 6px 10px; font-size: 12px; }
 .lab-instructions { margin: 0; padding: 15px 22px 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
 .string-input-row { gap: 8px 15px; padding: 18px 22px; }
 .string-input-row label { font-size: 15px; }
@@ -51,6 +52,8 @@ h1 { font-size: clamp(48px, 5vw, 70px); }
 .operation-button.selected { border-width: 2px; }
 .op-glyph { font-size: 20px; }
 .operation-form { gap: 14px; padding: 18px 22px; }
+.operation-form:not(.string-operation-form):not(.map-operation-form) { grid-template-columns: minmax(150px, 1fr) 95px 105px minmax(145px, max-content); }
+.operation-form:has(#valueField[hidden]) { grid-template-columns: minmax(150px, 1fr) 95px minmax(145px, max-content); }
 .operation-description strong { font-size: 16px; }
 .operation-description span { font-size: 13px; }
 .field { font-size: 12px; }
@@ -84,12 +87,17 @@ h1 { font-size: clamp(48px, 5vw, 70px); }
 .rail-copy { font-size: 14px; min-height: 0; }
 .code-card pre { font-size: 13px; }
 .operation-metric span, .operation-metric strong { font-size: 11px; }
+.history-list { max-height: 260px; }
+.history-item { padding: 9px; font-size: 12px; }
+.history-index, .history-result { font-size: 11px; }
+.text-button { min-height: 35px; font-size: 12px; }
 .tip-card p:last-child { font-size: 13px; }
 .practice-section { margin-top: 20px; padding: 25px; }
 .practice-heading { align-items: center; gap: 20px; }
 .practice-heading h2 { font-size: 28px; }
 .practice-intro { font-size: 15px; }
 .return-to-lab { background: var(--coral-dark); color: var(--coral-pale); }
+.contribute-button[hidden] { display: none; }
 .contribution-status { font-size: 13px; padding: 11px 14px; }
 .problem-list { gap: 18px; }
 .problem-entry { padding: 21px; border-radius: 14px; }
@@ -135,6 +143,7 @@ h1 { font-size: clamp(48px, 5vw, 70px); }
   .string-input-row { grid-template-columns: 1fr; }
   .string-input-row small { grid-column: 1; }
   .operation-form, .string-operation-form, .string-operation-form:has(#stringIndexField[hidden]):has(#stringTargetField[hidden]) { grid-template-columns: 1fr 100px; }
+  .operation-form:not(.string-operation-form):not(.map-operation-form), .operation-form:has(#valueField[hidden]) { grid-template-columns: minmax(0, 1fr) 100px; }
   .operation-form .operation-description { grid-column: 1 / -1; }
   .run-button { grid-column: 1 / -1; }
   .lesson-rail { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }

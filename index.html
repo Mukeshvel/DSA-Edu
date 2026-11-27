@@ -7,6 +7,7 @@
     <meta name="description" content="An interactive lesson on arrays and their core operations." />
     <title>Arrays · Algo Lab</title>
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./lesson-experience.css" />
     <script src="./app.js" type="module"></script>
   </head>
   <body>
@@ -21,7 +22,7 @@
         <div class="topbar-divider" aria-hidden="true"></div>
         <span class="course-label">Data Structures</span>
         <div class="topbar-spacer"></div>
-        <span class="local-badge"><span class="live-dot"></span> Interactive lesson</span>
+        <a class="topbar-lab-link" href="#visualizer">Open the array lab <span aria-hidden="true">↗</span></a>
         <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         </button>
@@ -77,6 +78,7 @@
               <div><p class="eyebrow">INTERACTIVE LAB</p><h2 id="visualizerTitle">Your array</h2></div>
               <div class="array-meta"><span class="meta-dot"></span><span id="arrayLength">6 items</span><span class="meta-divider"></span><code>index: 0 → <span id="lastIndex">5</span></code><button class="reset-button" id="resetArray" type="button">Reset</button></div>
             </div>
+            <p class="lab-instructions">Choose an operation, change its inputs, then follow the steps to see how the array changes.</p>
             <div class="array-stage" id="arrayStage">
               <div class="array-axis" aria-hidden="true"><span>INDEX</span><span>VALUE</span></div>
               <div class="array-cells" id="arrayCells" role="list" aria-label="Array values"></div>
@@ -130,9 +132,10 @@
               <div>
                 <p class="eyebrow">PRACTICE LIBRARY</p>
                 <h2 id="practiceTitle">Problems that use arrays</h2>
-                <p class="practice-intro">Curated problems pair a real prompt with a traceable, step-by-step solution.</p>
+                <p class="practice-intro">Follow a worked example one step at a time, then read the complete solution.</p>
               </div>
-              <button class="contribute-button" id="openProblemDialog" type="button" disabled>Suggest a problem <span aria-hidden="true">↗</span></button>
+              <a class="return-to-lab" href="#visualizer">Try the interactive lab ↑</a>
+              <button class="contribute-button" id="openProblemDialog" type="button" disabled hidden>Suggest a problem <span aria-hidden="true">↗</span></button>
             </div>
             <p class="contribution-status" id="contributionStatus" role="status" aria-live="polite">Checking the contribution channel…</p>
             <div class="problem-list" id="problemList" aria-live="polite">

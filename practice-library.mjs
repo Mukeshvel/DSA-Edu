@@ -31,7 +31,7 @@ export async function loadPractice(topic, list, status) {
   }
 }
 
-function renderProblem(problem, open = false) {
+export function renderProblem(problem, open = false) {
   const article = document.createElement("article"); article.className = "problem-entry";
   const head = document.createElement("div"); head.className = "problem-entry-head";
   const title = document.createElement("h3"); title.textContent = problem.title;

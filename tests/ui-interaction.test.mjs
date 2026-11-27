@@ -75,8 +75,14 @@ test("the Arrays page handles an insert trace, step navigation, and reset", asyn
   await import("../app.js");
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(ids.get("openProblemDialog").disabled, true);
+  assert.equal(ids.get("openProblemDialog").hidden, true);
   assert.equal(ids.get("problemList").children.length, 2);
-  assert.match(ids.get("problemList").children[0].querySelector("summary").textContent, /JavaScript walkthrough/);
+  const firstProblem = ids.get("problemList").children[0];
+  assert.match(firstProblem.querySelector("summary").textContent, /JavaScript solution/);
+  assert.equal(firstProblem.querySelector("details").open, true);
+  firstProblem.querySelector(".practice-step-controls").querySelectorAll("button")[1].click();
+  assert.equal(firstProblem.querySelector(".practice-step-position").textContent, "Step 2 of 4");
+  assert.equal(ids.get("tracePanel").hidden, false);
   buttons.find(button => button.dataset.operation === "insert").click();
   ids.get("indexInput").value = "2";
   ids.get("valueInput").value = "99";
