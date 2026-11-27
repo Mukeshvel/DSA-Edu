@@ -8,9 +8,11 @@
     <title>Arrays · Algo Lab</title>
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./lesson-experience.css" />
+    <link rel="stylesheet" href="./array-story.css" />
     <script src="./app.js" type="module"></script>
+    <script src="./array-lesson.js" type="module"></script>
   </head>
-  <body>
+  <body class="arrays-page">
     <div class="app-shell">
       <header class="topbar">
         <button class="icon-button menu-button" id="sidebarToggle" type="button" aria-label="Toggle course contents" aria-expanded="true">
@@ -21,8 +23,9 @@
         </a>
         <div class="topbar-divider" aria-hidden="true"></div>
         <span class="course-label">Data Structures</span>
+        <nav class="array-top-nav" aria-label="Arrays page navigation"><a href="#arrayStory" aria-current="page">▣&nbsp; Learn</a><a href="#practice">⌘&nbsp; Practice</a><a href="#visualizer">◇&nbsp; Array lab</a></nav>
         <div class="topbar-spacer"></div>
-        <a class="topbar-lab-link" href="#visualizer">Open the array lab <span aria-hidden="true">↗</span></a>
+        <a class="topbar-lab-link" href="#arrayStory">Explore the visual lesson <span aria-hidden="true">↗</span></a>
         <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         </button>
@@ -32,21 +35,21 @@
         <aside class="course-sidebar" id="courseSidebar" aria-label="Course contents">
           <div class="sidebar-heading">
             <div>
-              <p class="eyebrow">YOUR COURSE</p>
-              <h2>Foundations</h2>
+              <h2>Course</h2>
             </div>
-            <span class="sidebar-count">Arrays path</span>
+            <span class="sidebar-count">2 lessons</span>
           </div>
           <p class="progress-copy">Explore the idea, trace an operation, then practice.</p>
 
-          <p class="eyebrow section-eyebrow">LESSONS</p>
+          <p class="eyebrow section-eyebrow">02. ARRAYS &amp; STRINGS</p>
           <nav class="lesson-nav" aria-label="Foundations lessons">
             <a class="lesson-link" href="#lesson" aria-current="page">
               <span class="lesson-number active-number">01</span><span><strong>Arrays</strong><small>Indexing & operations</small></span><span class="current-dot" aria-label="Current lesson"></span>
             </a>
-            <a class="lesson-link" href="#visualizer"><span class="lesson-number">02</span><span><strong>Trace operations</strong><small>See each change</small></span></a>
-            <a class="lesson-link" href="#concepts"><span class="lesson-number">03</span><span><strong>Cost of operations</strong><small>Time and space</small></span></a>
-            <a class="lesson-link" href="#practice"><span class="lesson-number">04</span><span><strong>Practice</strong><small>Guided solutions</small></span></a>
+            <a class="lesson-link" href="#arrayStory"><span class="lesson-number">02</span><span><strong>Visual lesson</strong><small>Six connected steps</small></span></a>
+            <a class="lesson-link" href="#visualizer"><span class="lesson-number">03</span><span><strong>Interactive lab</strong><small>Try your own operations</small></span></a>
+            <a class="lesson-link" href="#concepts"><span class="lesson-number">04</span><span><strong>Cost of operations</strong><small>Time and space</small></span></a>
+            <a class="lesson-link" href="#practice"><span class="lesson-number">05</span><span><strong>Practice</strong><small>Guided solutions</small></span></a>
           </nav>
           <p class="eyebrow section-eyebrow">NEXT TOPIC</p>
           <nav class="lesson-nav" aria-label="Next topic"><a class="lesson-link" href="./strings.html"><span class="lesson-number">02</span><span><strong>Strings</strong><small>Characters and scans</small></span></a></nav>
@@ -61,10 +64,26 @@
           <div class="lesson-kicker"><span>01</span><span class="crumb-divider">/</span><span>FOUNDATIONS</span><span class="crumb-divider">/</span><span>ARRAYS</span><span class="lesson-tag">TOPIC 1</span></div>
           <section class="lesson-heading" aria-labelledby="pageTitle">
             <div>
-              <h1 id="pageTitle">Arrays<span class="title-period">.</span></h1>
+              <h1 id="pageTitle">Arrays</h1>
               <p class="intro-copy">A row of values, stored in order. Learn how indexing, insertion, and search really work.</p>
             </div>
-            <div class="heading-mark" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span></div>
+            <div class="array-where"><strong>02</strong><span>Arrays &amp; Strings<small>ARRAYS VISUAL LESSON</small></span></div>
+          </section>
+
+          <section class="array-story" id="arrayStory" aria-label="Six-step visual Arrays lesson">
+            <div class="array-story-main">
+              <div class="array-story-stage panel">
+                <div class="array-story-stage-heading"><div><p class="eyebrow">VISUAL LESSON</p><strong>Watch the memory row change</strong></div><span id="arrayStoryDiagramCaption">5 values · 2 free cells</span></div>
+                <svg id="arrayStoryDiagram" viewBox="0 0 520 550" role="img" aria-label="Seven array cells, with five values and two free cells"></svg>
+                <div class="array-story-stage-footer"><span><i class="array-story-key" aria-hidden="true"></i> Selected or moving cells</span><span>Indices 0–6 · capacity 7</span></div>
+              </div>
+              <div class="array-story-selector panel"><div class="array-story-selector-heading"><h2>In this lesson</h2><span id="arrayStoryPosition">Step 1 of 6</span></div><div class="array-story-steps" id="arrayStorySteps" role="group" aria-label="Choose an Arrays lesson step"></div></div>
+            </div>
+            <div class="array-story-side">
+              <article class="array-story-explanation panel" aria-labelledby="arrayStoryTitle"><div class="array-story-progress"><span id="arrayStoryBadge">CONCEPT</span><span id="arrayStoryProgress">STEP 1 / 6</span></div><h2 id="arrayStoryTitle">Cells in a row</h2><p id="arrayStoryCopyOne">An array reserves a row of equal-size cells.</p><p id="arrayStoryCopyTwo">Five cells hold values and two are free.</p><div class="array-story-note"><strong id="arrayStoryNoteLabel">PICTURE IT</strong><p id="arrayStoryNote">Seven lockers in one row, each with a number on the door.</p></div><div class="array-story-controls"><button id="arrayStoryPrevious" type="button" disabled>← Back</button><button id="arrayStoryNext" type="button">Next: Jump straight there →</button></div></article>
+              <section class="array-story-code panel" aria-labelledby="arrayStoryCodeTitle"><div class="array-story-card-heading"><span aria-hidden="true">☷</span><h3 id="arrayStoryCodeTitle">Pseudocode</h3></div><div class="array-story-code-lines" id="arrayStoryCode"></div></section>
+              <section class="array-story-costs panel" aria-labelledby="arrayStoryCostsTitle"><div class="array-story-card-heading"><span aria-hidden="true">↗</span><h3 id="arrayStoryCostsTitle">What it costs</h3></div><div id="arrayStoryCosts"></div></section>
+            </div>
           </section>
 
           <section class="concept-card" aria-label="Array definition">
