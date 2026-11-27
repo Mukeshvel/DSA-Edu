@@ -7,6 +7,7 @@
     <meta name="description" content="Learn string indexing, scanning, reversing, and palindrome checks one code step at a time." />
     <title>Strings · Algo Lab</title>
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./lesson-experience.css" />
     <script src="./strings.js" type="module"></script>
   </head>
   <body>
@@ -15,7 +16,7 @@
         <button class="icon-button menu-button" id="sidebarToggle" type="button" aria-label="Toggle course contents" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
         <a class="brand" href="./index.html" aria-label="Algo Lab Arrays lesson"><span class="brand-mark">A</span><span class="brand-name">Algo<span>Lab</span></span></a>
         <div class="topbar-divider" aria-hidden="true"></div><span class="course-label">Data Structures</span><div class="topbar-spacer"></div>
-        <span class="local-badge"><span class="live-dot"></span> Interactive lesson</span>
+        <a class="topbar-lab-link" href="#stringLab">Open the string lab <span aria-hidden="true">↗</span></a>
         <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
       </header>
       <div class="workspace">
@@ -39,6 +40,7 @@
 
           <section class="visualizer-card panel" id="stringLab" aria-labelledby="labTitle">
             <div class="panel-heading"><div><p class="eyebrow">INTERACTIVE LAB</p><h2 id="labTitle">Your string</h2></div><div class="array-meta"><span class="meta-dot"></span><span id="stringLength">5 positions</span></div></div>
+            <p class="lab-instructions">Choose an operation, change the text, then use the step buttons to see what each line does.</p>
             <div class="string-input-row"><label for="stringInput">Try your own text</label><input id="stringInput" value="level" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="stringInputHint" /><small id="stringInputHint">1–24 English letters or spaces. Comparisons are case sensitive.</small></div>
             <div class="array-stage string-stage"><div class="array-axis" aria-hidden="true"><span>INDEX</span><span>CHAR</span></div><div class="array-cells" id="stringCells" role="list" aria-label="String characters"></div></div>
             <div class="operation-toolbar string-toolbar" role="group" aria-label="Choose a string operation">
@@ -55,7 +57,7 @@
 
           <section class="lesson-lower" id="stringCost" aria-label="String details"><article class="info-card panel"><div class="small-card-heading"><span class="heading-icon coral-icon" aria-hidden="true">⌘</span><div><p class="eyebrow">REMEMBER</p><h2>Positions start at zero</h2></div></div><p class="body-copy">For <code>"level"</code>, position <code>0</code> is <code>"l"</code> and position <code>4</code> is <code>"l"</code>. The lab uses English letters and spaces so one visible character corresponds to one JavaScript index.</p></article><article class="info-card panel complexity-card"><div class="small-card-heading"><span class="heading-icon" aria-hidden="true">↗</span><div><p class="eyebrow">COMPLEXITY</p><h2>What each operation costs</h2></div></div><div class="complexity-list"><div><span class="complexity-name">Read at a known index</span><span class="complexity-pill constant">O(1)</span></div><div><span class="complexity-name">Find a character</span><span class="complexity-pill linear">O(n)</span></div><div><span class="complexity-name">Build a reverse</span><span class="complexity-pill linear">O(n)</span></div><div><span class="complexity-name">Check a palindrome</span><span class="complexity-pill linear">O(n)</span></div></div><p class="complexity-note">Reading, finding, and palindrome comparison use O(1) extra space. Reversing stores a new O(n) result. A scan may stop early, but its worst case still examines the whole string.</p></article></section>
 
-          <section class="practice-section panel" id="stringPractice" aria-labelledby="practiceTitle"><div class="practice-heading"><div><p class="eyebrow">PRACTICE LIBRARY</p><h2 id="practiceTitle">Problems that use strings</h2><p class="practice-intro">Read the approach, then open each complete solution and guided walkthrough.</p></div></div><p class="contribution-status" id="stringsContributionStatus" role="status" aria-live="polite">Loading published problems…</p><div class="problem-list" id="stringProblemList" aria-live="polite"></div></section>
+          <section class="practice-section panel" id="stringPractice" aria-labelledby="practiceTitle"><div class="practice-heading"><div><p class="eyebrow">PRACTICE LIBRARY</p><h2 id="practiceTitle">Problems that use strings</h2><p class="practice-intro">Follow a worked example one step at a time, then read the complete solution.</p></div><a class="return-to-lab" href="#stringLab">Try the interactive lab ↑</a></div><p class="contribution-status" id="stringsContributionStatus" role="status" aria-live="polite">Loading published problems…</p><div class="problem-list" id="stringProblemList" aria-live="polite"></div></section>
         </main>
         <aside class="lesson-rail" aria-label="Operation details"><section class="rail-card operation-detail panel" aria-labelledby="detailTitle"><div class="rail-card-heading"><div><p class="eyebrow">OPERATION</p><h2 id="detailTitle">Read</h2></div><span class="complexity-pill constant" id="stringRailComplexity">O(1)</span></div><p class="rail-copy" id="detailCopy">A known position lets you read one character directly.</p><div class="code-card"><div class="code-heading"><span class="code-dot"></span><span>pseudocode</span><span class="code-language">STRING</span></div><pre><code id="stringPseudocode">character = text[index]</code></pre></div><div class="operation-metric"><span>WORK THIS RUN</span><strong id="stringWorkMetric">0 reads</strong></div><div class="operation-metric"><span>EXTRA SPACE</span><strong id="stringSpaceMetric">O(1)</strong></div></section><section class="tip-card"><span class="tip-icon" aria-hidden="true">✦</span><div><p class="eyebrow">QUICK TIP</p><p>In this lab, case and spaces both count. A palindrome compares characters from both ends until the positions meet or a pair differs.</p></div></section></aside>
       </div>

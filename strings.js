@@ -55,6 +55,7 @@ function showResult(message, error = false, neutral = false) {
 
 function renderTrace() {
   const frame = activeTrace.frames[step];
+  renderCharacters(frame.active);
   $("#stringTracePosition").textContent = `Step ${step + 1} of ${activeTrace.frames.length}`;
   $("#stringTraceExplanation").textContent = frame.explanation;
   $("#stringTraceCode").textContent = frame.code;
@@ -73,15 +74,13 @@ function renderTrace() {
 
 document.querySelectorAll(".operation-button").forEach(button => button.addEventListener("click", () => selectOperation(button.dataset.operation)));
 $("#stringInput").addEventListener("input", () => { activeTrace = null; $("#stringTracePanel").hidden = true; renderCharacters(); $("#stringWorkMetric").textContent = `0 ${operations[operation].unit}`; showResult("Text changed. Run an operation to see the result.", false, true); });
-$("#stringForm").addEventListener("submit", event => {
-  event.preventDefault();
+function runStringOperation(event) {
+  event?.preventDefault();
   try {
     const index = operation === "access" && $("#stringIndex").value !== "" ? Number($("#stringIndex").value) : undefined;
     const target = operation === "find" ? $("#stringTarget").value : undefined;
     activeTrace = traceStringOperation($("#stringInput").value, operation, { index, target });
     step = 0;
-    const lastFocus = [...activeTrace.frames].reverse().find(frame => frame.active.length);
-    renderCharacters(lastFocus ? lastFocus.active : []);
     $("#stringWorkMetric").textContent = `${activeTrace.work} ${operations[operation].unit}`;
     $("#stringSpaceMetric").textContent = activeTrace.space;
     $("#stringResultComplexity").textContent = activeTrace.complexity;
@@ -94,7 +93,8 @@ $("#stringForm").addEventListener("submit", event => {
     $("#stringWorkMetric").textContent = "No operation run";
     showResult(error.message, true);
   }
-});
+}
+$("#stringForm").addEventListener("submit", runStringOperation);
 $("#stringTracePrevious").addEventListener("click", () => { if (activeTrace && step > 0) { step -= 1; renderTrace(); } });
 $("#stringTraceNext").addEventListener("click", () => { if (activeTrace && step < activeTrace.frames.length - 1) { step += 1; renderTrace(); } });
 $("#themeToggle").addEventListener("click", event => { const light = document.documentElement.classList.toggle("light-theme"); event.currentTarget.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme"); try { localStorage.setItem("algo-lab-theme", light ? "light" : "dark"); } catch {} });
@@ -103,4 +103,5 @@ window.addEventListener("resize", () => { if (!matchMedia("(max-width: 760px)").
 try { if (localStorage.getItem("algo-lab-theme") === "light") { document.documentElement.classList.add("light-theme"); $("#themeToggle").setAttribute("aria-label", "Switch to dark theme"); } } catch {}
 
 renderCharacters();
+runStringOperation();
 loadPractice("strings", $("#stringProblemList"), $("#stringsContributionStatus"));
