@@ -1,5 +1,5 @@
 import { traceArrayOperation } from "./array-trace.mjs";
-import { renderProblem as renderPracticeProblem } from "./practice-library.mjs";
+import { renderProblem as renderPracticeProblem } from "./practice-library.mjs?rev=stepper-1";
 
 const initial = [18, 42, 7, 29, 11, 35];
 let array = [...initial];
