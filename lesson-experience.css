@@ -99,16 +99,16 @@ h1 { font-size: clamp(48px, 5vw, 70px); }
 .return-to-lab { background: var(--coral-dark); color: var(--coral-pale); }
 .contribute-button[hidden] { display: none; }
 .contribution-status { font-size: 13px; padding: 11px 14px; }
-.problem-list { gap: 18px; }
-.problem-entry { padding: 21px; border-radius: 14px; }
+.problem-list { gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.problem-entry { min-width: 0; max-width: 100%; padding: 21px; border-radius: 14px; }
 .problem-entry-head h3 { font-size: 21px; }
 .difficulty-pill { font-size: 12px; padding: 5px 10px; }
 .problem-approach { font-size: 15px; line-height: 1.7; }
 .problem-link { font-size: 14px; }
-.problem-solution { margin-top: 19px; }
+.problem-solution { min-width: 0; max-width: 100%; margin-top: 19px; }
 .problem-solution summary { display: list-item; min-height: 50px; padding: 14px 16px; margin-top: 14px; border: 1px solid #8b4b38; border-radius: 9px; background: #4b281f; color: #fff1e9; font-size: 15px; }
 .problem-solution summary:hover { background: #653327; }
-.practice-stepper { margin-top: 16px; padding: 22px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--inset); }
+.practice-stepper { min-width: 0; max-width: 100%; margin-top: 16px; padding: 22px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--inset); }
 .practice-step-progress { display: flex; justify-content: space-between; gap: 15px; align-items: center; color: var(--coral-pale); font: 700 13px "DM Mono", monospace; }
 .practice-step-markers { display: flex; gap: 6px; }
 .practice-step-markers span { display: block; width: 25px; height: 6px; border-radius: 4px; background: var(--line-strong); }
