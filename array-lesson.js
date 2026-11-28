@@ -174,7 +174,10 @@ const stepButtons = arrayLessonSteps.map((step, index) => {
   const number = document.createElement("span"); number.className = "story-step-number"; number.textContent = String(index + 1);
   const name = document.createElement("span"); name.className = "story-step-name"; name.textContent = step.label;
   button.append(number, name);
-  button.addEventListener("click", () => selectStep(index));
+  button.addEventListener("click", () => {
+    diagram.scrollIntoView?.({ block: "center", behavior: "instant" });
+    selectStep(index);
+  });
   return button;
 });
 stepTrack.replaceChildren(...stepButtons);

@@ -62,6 +62,7 @@ test("the Arrays visual controls keep diagram, explanation, code, and costs in s
   assert.match(ids.get("arrayStoryCode").children[0].className, /is-active/);
   assert.match(ids.get("arrayStoryCosts").children[0].className, /is-active/);
   ids.get("arrayStorySteps").children[3].click();
+  assert.equal(ids.get("arrayStoryDiagram").scrolled, true);
   assert.equal(ids.get("arrayStoryTitle").textContent, "Remove from the middle");
   assert.match(ids.get("arrayStoryDiagram").attributes["aria-label"], /index 1 15/);
   assert.match(ids.get("arrayStoryCosts").children[2].className, /is-active/);
