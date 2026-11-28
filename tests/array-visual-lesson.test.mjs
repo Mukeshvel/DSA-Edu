@@ -45,14 +45,14 @@ test("the Arrays visual controls keep diagram, explanation, code, and costs in s
     scrollIntoView() { this.scrolled = true; }
   }
   const ids = new Map();
-  for (const id of "arrayStoryDiagram arrayStorySteps arrayStoryCode arrayStoryCosts arrayStoryDiagramCaption arrayStoryPosition arrayStoryProgress arrayStoryBadge arrayStoryTitle arrayStoryCopyOne arrayStoryCopyTwo arrayStoryNoteLabel arrayStoryNote arrayStoryPrevious arrayStoryNext visualizer".split(" ")) ids.set(id, new Element());
+  for (const id of "arrayStoryDiagram arrayStorySteps arrayStoryScrollPrevious arrayStoryScrollNext arrayStoryCode arrayStoryCosts arrayStoryDiagramCaption arrayStoryPosition arrayStoryProgress arrayStoryBadge arrayStoryTitle arrayStoryCopyOne arrayStoryCopyTwo arrayStoryNoteLabel arrayStoryNote arrayStoryPrevious arrayStoryNext visualizer".split(" ")) ids.set(id, new Element());
   globalThis.document = {
     querySelector: selector => ids.get(selector.slice(1)),
     createElement: () => new Element(),
     createElementNS: () => new Element()
   };
   globalThis.localStorage = { getItem: () => null, setItem() {} };
-  globalThis.window = { location: { hash: "" }, history: { replaceState(_state, _title, hash) { this.hash = hash; } } };
+  globalThis.window = { location: { hash: "" }, history: { replaceState(_state, _title, hash) { this.hash = hash; } }, addEventListener() {} };
   await import("../array-lesson.js");
   assert.equal(ids.get("arrayStoryTitle").textContent, "Cells in a row");
   assert.equal(ids.get("arrayStorySteps").children.length, 6);
@@ -66,7 +66,7 @@ test("the Arrays visual controls keep diagram, explanation, code, and costs in s
   assert.match(ids.get("arrayStoryDiagram").attributes["aria-label"], /index 1 15/);
   assert.match(ids.get("arrayStoryCosts").children[2].className, /is-active/);
   assert.equal(ids.get("arrayStoryProgress").textContent, "STEP 4 / 6");
-  assert.equal(window.history.hash, "#array-step-4");
+  assert.equal(window.history.hash, "#/arrays/4");
   ids.get("arrayStorySteps").children[5].click();
   ids.get("arrayStoryNext").click();
   assert.equal(ids.get("visualizer").scrolled, true);

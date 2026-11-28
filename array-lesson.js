@@ -4,10 +4,12 @@ const NS = "http://www.w3.org/2000/svg";
 const $ = selector => document.querySelector(selector);
 const diagram = $("#arrayStoryDiagram");
 const stepTrack = $("#arrayStorySteps");
+const railPrevious = $("#arrayStoryScrollPrevious");
+const railNext = $("#arrayStoryScrollNext");
 const codeList = $("#arrayStoryCode");
 const costList = $("#arrayStoryCosts");
 const progressKey = "algo-lab-arrays-visual-progress";
-const hashStep = /^#array-step-([1-6])$/.exec(window.location?.hash || "");
+const hashStep = /^(?:#array-step-|#\/arrays\/)([1-6])$/.exec(window.location?.hash || "");
 let stepIndex = hashStep ? Number(hashStep[1]) - 1 : 0;
 let furthestSeen = 0;
 try {
@@ -26,7 +28,14 @@ function label(parent, x, y, value, attributes = {}) {
   parent.append(svgElement("text", { x, y, "text-anchor": "middle", ...attributes }, value));
 }
 
-function renderDiagram(step) {
+const cubeLayer = svgElement("g");
+const cubes = new Map();
+const slots = [];
+let cubeStates = new Map();
+let animationFrame = null;
+let diagramBuilt = false;
+
+function buildDiagram() {
   const scene = svgElement("g");
   const defs = svgElement("defs");
   const hatch = svgElement("pattern", { id: "arrayStoryHatch", width: 9, height: 9, patternUnits: "userSpaceOnUse" });
@@ -34,8 +43,8 @@ function renderDiagram(step) {
   hatch.append(svgElement("path", { d: "M -2 9 L 9 -2 M 3 12 L 12 3", stroke: "#dd8a75", "stroke-width": 2, fill: "none" }));
   defs.append(hatch);
   scene.append(defs);
-  scene.append(svgElement("rect", { x: 0, y: 0, width: 520, height: 550, fill: "#101114" }));
-  const grid = svgElement("g", { stroke: "#292b30", "stroke-width": .8, opacity: .5 });
+  scene.append(svgElement("rect", { class: "diagram-background", x: 0, y: 0, width: 520, height: 550, fill: "#101114" }));
+  const grid = svgElement("g", { class: "diagram-grid", stroke: "#292b30", "stroke-width": .7, opacity: .25 });
   for (let line = -18; line <= 32; line++) {
     const offset = line * 26;
     grid.append(svgElement("path", { d: `M ${offset} 0 L ${offset + 520} 550` }));
@@ -48,42 +57,112 @@ function renderDiagram(step) {
   scene.append(svgElement("polygon", { points: "390,395 480,351 480,382 390,425", fill: "url(#arrayStoryHatch)", stroke: "#c87965", "stroke-width": 1.5 }));
   scene.append(svgElement("polygon", { points: "34,221 124,177 480,351 390,395", fill: "#eeeae3", stroke: "#f7f4ed", "stroke-width": 1.5 }));
 
-  step.values.forEach((value, index) => {
+  for (let index = 0; index < 7; index++) {
     const x = 74 + index * 48;
     const y = 204 + index * 24;
-    const selected = step.active.includes(index);
-    scene.append(svgElement("polygon", {
+    const slot = svgElement("polygon", {
       points: `${x},${y} ${x + 40},${y - 20} ${x + 80},${y} ${x + 40},${y + 20}`,
-      fill: selected ? "#f6b5a480" : "#e9b7a82c",
-      stroke: selected ? "#e86c50" : "#d78a78",
-      "stroke-width": selected ? 1.7 : 1.2
-    }));
+      fill: "#e9b7a82c", stroke: "#d78a78", "stroke-width": 1.2
+    });
+    slots.push(slot);
+    scene.append(slot);
     label(scene, 66 + index * 48, 246 + index * 24, index, { class: "platform-index" });
-  });
-
-  function drawCube(index, value, lift = 0, ghost = false) {
-    const x = 74 + index * 48;
-    const y = 163 + index * 24 - lift;
-    const selected = step.active.includes(index);
-    const cube = svgElement("g", { class: "memory-cube", opacity: ghost ? .38 : 1, style: `animation-delay:${index * 35}ms` });
-    cube.append(svgElement("polygon", { points: `${x},${y} ${x + 40},${y + 20} ${x + 40},${y + 60} ${x},${y + 40}`, fill: selected ? "#f1d2c8" : "#dddcd8", stroke: "#3c3837", "stroke-width": 1.5 }));
-    cube.append(svgElement("polygon", { points: `${x + 40},${y + 20} ${x + 80},${y} ${x + 80},${y + 40} ${x + 40},${y + 60}`, fill: selected ? "#e9a28c" : "url(#arrayStoryHatch)", stroke: "#3c3837", "stroke-width": 1.5 }));
-    cube.append(svgElement("polygon", { points: `${x},${y} ${x + 40},${y - 20} ${x + 80},${y} ${x + 40},${y + 20}`, fill: selected ? "#f4c0af" : "#f1efea", stroke: "#3c3837", "stroke-width": 1.5 }));
-    label(cube, x + 19, y + 36, value, { class: "cube-value" });
-    scene.append(cube);
   }
+  scene.append(cubeLayer);
+  diagram.replaceChildren(scene);
+  diagramBuilt = true;
+}
 
+function makeCube(value) {
+  const cube = svgElement("g", { class: "memory-cube", "data-value": value });
+  cube.append(svgElement("polygon", { points: "0,0 40,20 40,60 0,40", fill: "#dddcd8", stroke: "#3c3837", "stroke-width": 1.5 }));
+  cube.append(svgElement("polygon", { points: "40,20 80,0 80,40 40,60", fill: "url(#arrayStoryHatch)", stroke: "#3c3837", "stroke-width": 1.5 }));
+  cube.append(svgElement("polygon", { points: "0,0 40,-20 80,0 40,20", fill: "#f1efea", stroke: "#3c3837", "stroke-width": 1.5 }));
+  label(cube, 19, 36, value, { class: "cube-value" });
+  cubeLayer.append(cube);
+  cubes.set(value, cube);
+  return cube;
+}
+
+function placeCube(value, state) {
+  const cube = cubes.get(value) || makeCube(value);
+  cube.setAttribute("transform", `translate(${state.x.toFixed(2)} ${state.y.toFixed(2)})`);
+  cube.setAttribute("opacity", state.opacity.toFixed(3));
+  cube.classList.toggle("is-active", state.active);
+}
+
+function targetStates(step) {
+  const states = new Map();
   step.values.forEach((value, index) => {
     if (value === null) return;
-    drawCube(index, value, step.slug === "insert" && index === 2 ? 74 : 0);
+    const lift = step.slug === "read" ? (index === 3 ? 74 : 58) : step.slug === "insert" && value === 15 ? 68 : 0;
+    states.set(value, { x: 74 + index * 48, y: 163 + index * 24 - lift, opacity: 1, active: step.active.includes(index), index });
   });
-  if (step.slug === "remove") drawCube(1, 12, 76, true);
-  if (step.slug === "read") {
-    const x = 74 + 3 * 48;
-    const y = 163 + 3 * 24;
-    scene.append(svgElement("circle", { cx: x + 40, cy: y - 1, r: 6, fill: "#e8694e", stroke: "#7c2d1e", "stroke-width": 2 }));
+  return states;
+}
+
+function renderDiagram(step) {
+  if (!diagramBuilt) buildDiagram();
+  slots.forEach((slot, index) => {
+    const active = step.active.includes(index);
+    slot.setAttribute("fill", active ? "#f6b5a480" : "#e9b7a82c");
+    slot.setAttribute("stroke", active ? "#e86c50" : "#d78a78");
+    slot.setAttribute("stroke-width", active ? 1.7 : 1.2);
+  });
+  const target = targetStates(step);
+  if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+  const from = new Map(cubeStates);
+  const allValues = new Set([...from.keys(), ...target.keys()]);
+  for (const value of target.keys()) if (!cubes.has(value)) makeCube(value);
+  cubeLayer.replaceChildren(
+    ...[...target.keys()].map(value => cubes.get(value)),
+    ...[...from.keys()].filter(value => !target.has(value)).map(value => cubes.get(value))
+  );
+  const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const animate = typeof requestAnimationFrame === "function" && !reduced;
+  if (!animate) {
+    for (const value of allValues) {
+      if (target.has(value)) placeCube(value, target.get(value));
+      else { cubes.get(value)?.remove?.(); cubes.delete(value); }
+    }
+    cubeStates = target;
+  } else {
+    const motions = [...allValues].map(value => {
+      const end = target.get(value);
+      const start = from.get(value) || { ...end, y: end.y - 105, opacity: 0, active: end.active };
+      const finish = end || { ...start, y: start.y - 105, opacity: 0 };
+      const shift = end && start.index !== undefined && end.index !== start.index;
+      const delay = step.slug === "row" ? end.index * 85 : shift ? Math.abs(end.index - start.index) * 75 : 0;
+      return { value, start, finish, delay };
+    });
+    const duration = 780;
+    const begun = performance.now();
+    const tick = now => {
+      const next = new Map();
+      for (const motion of motions) {
+        const phase = Math.max(0, Math.min(1, (now - begun - motion.delay) / duration));
+        const eased = 1 - (1 - phase) ** 3;
+        const state = {
+          x: motion.start.x + (motion.finish.x - motion.start.x) * eased,
+          y: motion.start.y + (motion.finish.y - motion.start.y) * eased,
+          opacity: motion.start.opacity + (motion.finish.opacity - motion.start.opacity) * eased,
+          active: motion.finish.active,
+          index: motion.finish.index
+        };
+        placeCube(motion.value, state);
+        next.set(motion.value, state);
+      }
+      cubeStates = next;
+      if (motions.some(motion => now - begun < duration + motion.delay)) {
+        animationFrame = requestAnimationFrame(tick);
+      } else {
+        animationFrame = null;
+        for (const value of allValues) if (!target.has(value)) { cubes.get(value)?.remove?.(); cubes.delete(value); }
+        cubeStates = target;
+      }
+    };
+    animationFrame = requestAnimationFrame(tick);
   }
-  diagram.replaceChildren(scene);
   diagram.setAttribute("aria-label", `${step.title}. Seven array cells: ${step.values.map((value, index) => `index ${index} ${value === null ? "empty" : value}`).join(", ")}. ${step.diagramLabel}.`);
   $("#arrayStoryDiagramCaption").textContent = step.diagramLabel;
 }
@@ -122,6 +201,17 @@ const costRows = arrayLessonCosts.map(cost => {
   return row;
 });
 
+function updateRailArrows() {
+  const maxScroll = stepTrack.scrollWidth - stepTrack.clientWidth;
+  if (Number.isFinite(maxScroll)) {
+    railPrevious.disabled = stepTrack.scrollLeft <= 2;
+    railNext.disabled = stepTrack.scrollLeft >= maxScroll - 2;
+  } else {
+    railPrevious.disabled = stepIndex === 0;
+    railNext.disabled = stepIndex === arrayLessonSteps.length - 1;
+  }
+}
+
 function render() {
   const step = arrayLessonSteps[stepIndex];
   renderDiagram(step);
@@ -143,6 +233,8 @@ function render() {
   });
   renderCode(step);
   costRows.forEach((row, index) => row.classList.toggle("is-active", arrayLessonCosts[index].id === step.cost));
+  stepTrack.scrollTo?.({ left: Math.max(0, (stepIndex - 1) * 129), behavior: "smooth" });
+  updateRailArrows();
 }
 
 function selectStep(index) {
@@ -150,13 +242,46 @@ function selectStep(index) {
   stepIndex = index;
   furthestSeen = Math.max(furthestSeen, stepIndex);
   try { localStorage.setItem(progressKey, String(furthestSeen)); } catch { /* Progress remains visible this session. */ }
-  try { window.history.replaceState(null, "", `#array-step-${stepIndex + 1}`); } catch { /* Hash sharing is optional. */ }
+  try { window.history.replaceState(null, "", `#/arrays/${stepIndex + 1}`); } catch { /* Hash sharing is optional. */ }
   render();
 }
 
+window.addEventListener("hashchange", () => {
+  const match = /^(?:#array-step-|#\/arrays\/)([1-6])$/.exec(window.location.hash);
+  if (!match) return;
+  stepIndex = Number(match[1]) - 1;
+  render();
+});
+
 $("#arrayStoryPrevious").addEventListener("click", () => selectStep(stepIndex - 1));
+stepTrack.addEventListener("scroll", updateRailArrows);
+railPrevious.addEventListener("click", () => stepTrack.scrollBy?.({ left: -258, behavior: "smooth" }));
+railNext.addEventListener("click", () => stepTrack.scrollBy?.({ left: 258, behavior: "smooth" }));
 $("#arrayStoryNext").addEventListener("click", () => {
   if (stepIndex < arrayLessonSteps.length - 1) selectStep(stepIndex + 1);
   else $("#visualizer").scrollIntoView({ block: "start" });
 });
+const searchDialog = $("#arraySearchDialog");
+if (searchDialog) {
+  const searchInput = $("#arraySearchInput");
+  const searchLinks = [...searchDialog.querySelectorAll("[data-topic]")];
+  $("#arraySearchToggle").addEventListener("click", () => {
+    searchDialog.showModal();
+    searchInput.focus();
+  });
+  $("#arraySearchClose").addEventListener("click", () => searchDialog.close());
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLowerCase();
+    let matches = 0;
+    for (const link of searchLinks) {
+      link.hidden = !link.dataset.topic.includes(query);
+      if (!link.hidden) matches++;
+    }
+    $("#arraySearchEmpty").hidden = matches > 0;
+  });
+  searchLinks[0].addEventListener("click", () => {
+    selectStep(0);
+    searchDialog.close();
+  });
+}
 render();
