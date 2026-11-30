@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node dev-server.mjs",
     "start": "node dev-server.mjs",
-    "check": "node --check app.js && node --check array-trace.mjs && node --check strings.js && node --check string-trace.mjs && node --check practice-library.mjs && node --check dev-server.mjs && node --check api/problem-submissions.js && node --check scripts/check-contribution.mjs",
+    "check": "node --check app.js && node --check array-trace.mjs && node --check strings.js && node --check string-trace.mjs && node --check hash-maps.js && node --check hash-map-trace.mjs && node --check practice-library.mjs && node --check dev-server.mjs && node --check api/problem-submissions.js && node --check scripts/check-contribution.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "engines": {

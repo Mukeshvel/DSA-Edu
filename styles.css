@@ -262,3 +262,22 @@ h1 { margin: 0; font-size: clamp(31px, 3vw, 38px); letter-spacing: -.065em; line
 .contribution-status a { color: var(--coral-pale); text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 760px) { .string-operation-form,.string-operation-form:has(#stringIndexField[hidden]):has(#stringTargetField[hidden]) { grid-template-columns: minmax(110px, 1fr) 85px; }.string-operation-form .operation-description { grid-column: 1 / -1; }.string-operation-form .run-button { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .string-input-row { grid-template-columns: 1fr; padding: 11px; }.string-input-row small { grid-column: 1; }.string-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.map-heading-mark span { font-size: 15px; }
+.map-stage { min-height: 146px; padding: 20px 16px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 50% 100%, #231d1b 0%, transparent 70%), var(--inset); }
+.map-pairs { display: flex; flex-wrap: wrap; gap: 9px; }
+.map-pair { display: flex; align-items: center; gap: 9px; min-width: 115px; padding: 10px 11px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--raised); box-shadow: 0 6px 14px #0002; }
+.map-pair.active { border-color: var(--coral); background: var(--coral-dark); }
+.map-key { color: var(--ink-2); font: 11px "DM Mono", Consolas, monospace; }
+.map-arrow { color: var(--coral-pale); font-size: 12px; }
+.map-value { margin-left: auto; color: var(--ink); font: 700 13px "DM Mono", Consolas, monospace; }
+.map-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.map-operation-form { grid-template-columns: minmax(150px, 1fr) minmax(100px, 130px) 90px minmax(120px, max-content); }
+.map-operation-form:has(#mapValueField[hidden]) { grid-template-columns: minmax(150px, 1fr) minmax(100px, 160px) max-content; }
+.map-operation-form .field[hidden] { display: none; }
+.map-trace-pairs { min-height: 68px; padding: 14px 0; }
+.result-strip #mapResult { flex: 1; }
+.result-strip.error #mapResult { color: #ffc1ad; }
+.light-theme .map-stage { background: #f0eeea; }
+@media (max-width: 760px) { .map-operation-form,.map-operation-form:has(#mapValueField[hidden]) { grid-template-columns: minmax(110px, 1fr) 90px; }.map-operation-form .operation-description { grid-column: 1 / -1; }.map-operation-form .run-button { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .map-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }.map-stage { padding: 16px 10px; }.map-pair { min-width: 105px; } }

@@ -1,0 +1,6 @@
+{
+  "name": "Byte-Sized Arrays",
+  "description": "Interactive visual learning workspace for mastering arrays, contiguous memory addressing, dynamic resizing, two pointers, sliding windows, prefix sums, and 2D matrix layouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

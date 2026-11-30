@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#0b0c0e"/>
+  <meta name="description" content="Learn sliding windows through six animated steps: move a window, update its sum, and remember the best result."/>
+  <title>Sliding Window · Algo Lab</title>
+  <link rel="stylesheet" href="./sliding-window.css"/>
+  <script type="module" src="./sliding-window.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button id="menuToggle" class="icon-button mobile-menu" type="button" aria-label="Open course contents" aria-expanded="false" aria-controls="courseSidebar">☰</button>
+    <a class="brand" href="./index.html" aria-label="Algo Lab home"><span class="brand-icon"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m14 4 10 5-10 5L4 9zM4 14l10 5 10-5M4 19l10 5 10-5"/></svg></span><span>Algo<mark>Lab</mark></span></a>
+    <nav class="top-nav" aria-label="Sections"><a href="#/sliding-window/1" aria-current="page"><span aria-hidden="true">▤</span> Learn</a><a href="./index.html#practice"><span aria-hidden="true">⌘</span> Practice</a><a href="./index.html#visualizer"><span aria-hidden="true">◇</span> Array lab</a></nav>
+    <div class="header-space"></div>
+    <button id="searchOpen" class="search-open" type="button" aria-label="Search available lessons"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span>Search topics...</span></button>
+    <span class="language" aria-label="Language: English">EN</span>
+    <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to light theme">☼</button>
+    <a class="icon-button source-link" href="https://github.com/Mukeshvel/DSA-Edu" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub">↗</a>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar" id="courseSidebar" aria-label="Course contents">
+      <div class="sidebar-heading"><h2>▰ &nbsp; Course</h2><span>3 lessons</span></div>
+      <details open><summary>▾ &nbsp; ▰ &nbsp; 02. Arrays &amp; Strings</summary><nav aria-label="Published lessons"><a href="./index.html">▱ &nbsp; Arrays</a><a href="./strings.html">▱ &nbsp; Strings</a><a href="./sliding-window.html#/sliding-window/1" aria-current="page">▱ &nbsp; Sliding Window</a></nav></details>
+      <div class="sidebar-progress" role="status" id="lessonProgress">Sliding Window <span>0 / 6</span></div>
+    </aside>
+    <main class="lesson" id="lesson">
+      <section class="visual-panel" aria-labelledby="pageTitle">
+        <div class="lesson-heading"><h1 id="pageTitle">Sliding Window</h1><div class="breadcrumb"><span class="chapter">02</span><span>Arrays &amp; Strings<small>LESSON 4 OF 10</small></span><svg viewBox="0 0 72 48" aria-hidden="true"><path d="M6 28 49 5l16 8-43 23z" fill="#eeeae3"/><path d="m22 36 43-23v8L22 44z" fill="#e97960"/><path d="M6 28 22 36v8L6 36z" fill="#35363b"/><path d="m15 25 16 8m-7-13 16 8m-7-13 16 8m-7-13 16 8" stroke="#37383c" stroke-width="2"/></svg></div></div>
+        <div class="diagram-stage" role="region" aria-label="Diagram"><svg id="windowDiagram" viewBox="-11 -128 651 687" role="img" aria-label="Seven array values with a window three cells wide"></svg></div>
+        <section class="step-selector" aria-labelledby="stepSelectorTitle"><div class="step-selector-head"><h2 id="stepSelectorTitle">In this lesson</h2><span id="stepPosition">Step 1 of 6</span></div><div class="step-track"><button id="earlierSteps" class="rail-arrow" type="button" aria-label="Show earlier steps" disabled>‹</button><div id="stepRail" class="step-rail" role="group" aria-label="Choose a lesson step"></div><button id="laterSteps" class="rail-arrow" type="button" aria-label="Show later steps">›</button></div></section>
+      </section>
+      <aside class="lesson-side" aria-label="Lesson explanation">
+        <section class="card explanation"><div class="step-heading"><span id="stepCounter">STEP 1 / 6</span><span id="stepKind" class="kind">PROBLEM</span></div><article id="explanation" aria-live="polite"><h2 id="stepTitle">Best run of three</h2><p id="copyOne"></p><p id="copyTwo"></p><aside class="note" id="lessonNote"><span aria-hidden="true">♧</span><div><h3 id="noteTitle">Picture it</h3><p id="noteCopy"></p></div></aside></article><div class="step-controls"><button id="previousStep" type="button" disabled>← &nbsp; Back</button><button id="nextStep" class="primary" type="button">Next: The first window <span aria-hidden="true">→</span></button></div></section>
+        <section class="card code-panel" aria-labelledby="codeTitle"><h2 id="codeTitle"><span aria-hidden="true">☷</span> Pseudocode</h2><div id="codeLines" class="code-lines"></div></section>
+        <section class="card facts" aria-labelledby="factsTitle"><h2 id="factsTitle">Window sums</h2><dl><div><dt>Sums so far</dt><dd id="sumHistory"><span class="chip quiet">none yet</span></dd></div><div class="best-row"><dt>Best</dt><dd id="bestValue"><span class="chip">–</span></dd></div></dl><p id="costNote" hidden>Seven values, five windows, four slides.</p></section>
+        <button id="replayMotion" class="replay" type="button">↻ &nbsp; Replay this step</button>
+      </aside>
+    </main>
+  </div>
+  <button id="sidebarScrim" class="scrim" aria-label="Close course contents" hidden></button>
+  <dialog id="searchDialog" class="search-dialog" aria-label="Find a lesson"><div class="search-heading"><h2>Find a lesson</h2><button id="searchClose" type="button" aria-label="Close search">×</button></div><label for="searchInput">Search available lessons</label><input id="searchInput" type="search" autocomplete="off" placeholder="Arrays, Strings, Sliding Window"/><nav id="searchResults" aria-label="Matching lessons"><a href="./index.html" data-topic="arrays">Arrays</a><a href="./strings.html" data-topic="strings">Strings</a><a href="#/sliding-window/1" data-topic="sliding window">Sliding Window</a></nav><p id="searchEmpty" hidden>No matching published lesson.</p></dialog>
+</body>
+</html>
